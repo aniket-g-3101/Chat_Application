@@ -1,3 +1,14 @@
 node_modules/
+server/node_modules/
 .env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
 chatapp_final.mp4
+*.pem
+*.key
+*firebase-adminsdk*.json
+serviceAccountKey.json

@@ -1,0 +1,71 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function validUserPayload() {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+        'username',
+        'email',
+        'photoURL',
+        'provider',
+        'createdAt',
+        'lastLogin'
+      ])
+      && data.username is string
+      && data.username.size() >= 1
+      && data.username.size() <= 50
+      && (!('email' in data) || data.email == '' || data.email == request.auth.token.email)
+      && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 2048))
+      && (!('provider' in data) || data.provider in ['password', 'google'])
+      && (!('createdAt' in data) || data.createdAt == request.time)
+      && (!('lastLogin' in data) || data.lastLogin == request.time);
+    }
+
+    // User profiles: strict owner-only read/write prevents email harvesting & tampering
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && validUserPayload();
+      allow delete: if false;
+    }
+
+    // Chat messages: authenticated read, strict schema + anti-spoofing + immutable
+    match /messages/{messageId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'text',
+          'username',
+          'uid',
+          'timestamp',
+          'expireAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.username is string
+        && request.resource.data.username.size() >= 1
+        && request.resource.data.username.size() <= 60
+        && request.resource.data.timestamp == request.time
+        && request.resource.data.expireAt is timestamp
+        && request.resource.data.expireAt > request.time
+        && request.resource.data.expireAt <= request.time + duration.value(16, 'd');
+      allow update, delete: if false;
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+

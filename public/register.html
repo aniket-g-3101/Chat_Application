@@ -6,6 +6,7 @@
     <title>Register | Chattrexx</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/js/tailwind-config.js"></script>
 
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
@@ -48,9 +49,6 @@
       }
     </style>
 
-    <script>
-      tailwind.config = { darkMode: "class" };
-    </script>
   </head>
 
   <body
@@ -105,6 +103,9 @@
                 type="text"
                 id="username"
                 required
+                minlength="3"
+                maxlength="30"
+                autocomplete="username"
                 class="input-field w-full px-3 sm:px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm sm:text-base"
                 placeholder="Choose a username"
               />
@@ -120,6 +121,8 @@
                 type="email"
                 id="email"
                 required
+                maxlength="254"
+                autocomplete="email"
                 class="input-field w-full px-3 sm:px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm sm:text-base"
                 placeholder="Enter your email"
               />
@@ -135,8 +138,11 @@
                 type="password"
                 id="password"
                 required
+                minlength="8"
+                maxlength="128"
+                autocomplete="new-password"
                 class="input-field w-full px-3 sm:px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm sm:text-base"
-                placeholder="Create a strong password"
+                placeholder="Create a strong password (min 8 chars)"
               />
             </div>
 
@@ -150,6 +156,9 @@
                 type="password"
                 id="confirmPassword"
                 required
+                minlength="8"
+                maxlength="128"
+                autocomplete="new-password"
                 class="input-field w-full px-3 sm:px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm sm:text-base"
                 placeholder="Confirm password"
               />
@@ -160,6 +169,7 @@
 
             <!-- Submit -->
             <button
+              id="registerSubmitBtn"
               type="submit"
               class="btn-primary w-full text-white py-2.5 rounded-lg font-medium text-sm sm:text-base"
             >
@@ -186,75 +196,6 @@
     </div>
 
     <!-- FIREBASE REGISTER -->
-    <script type="module">
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-      import {
-        getAuth,
-        createUserWithEmailAndPassword,
-        updateProfile,
-      } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-      import {
-        getFirestore,
-        doc,
-        setDoc,
-      } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-
-      // 🔴 PASTE YOUR FIREBASE CONFIG HERE
-      const firebaseConfig = {
-        apiKey: "AIzaSyDrQdx0vy_hDvb7jO3Z12YXrOFkl1Zl-jw",
-        authDomain: "chattrexx.firebaseapp.com",
-        projectId: "chattrexx",
-        storageBucket: "chattrexx.firebasestorage.app",
-        messagingSenderId: "23495067369",
-        appId: "1:23495067369:web:8140a94606b45c81d6d278",
-        measurementId: "G-5YKSCL74YK",
-      };
-
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-
-      const form = document.getElementById("registerForm");
-      const errorMsg = document.getElementById("errorMsg");
-
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        errorMsg.classList.add("hidden");
-
-        const username = document.getElementById("username").value.trim();
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
-        const confirm = document.getElementById("confirmPassword").value;
-
-        if (password !== confirm) {
-          errorMsg.textContent = "Passwords do not match";
-          errorMsg.classList.remove("hidden");
-          return;
-        }
-
-        try {
-          const userCred = await createUserWithEmailAndPassword(
-            auth,
-            email,
-            password
-          );
-
-          await updateProfile(userCred.user, {
-            displayName: username,
-          });
-
-          await setDoc(doc(db, "users", userCred.user.uid), {
-            username,
-            email,
-            createdAt: new Date(),
-          });
-
-          window.location.href = "/chat.html";
-        } catch (err) {
-          errorMsg.textContent = err.message;
-          errorMsg.classList.remove("hidden");
-        }
-      });
-    </script>
+    <script type="module" src="/js/register.js"></script>
   </body>
 </html>

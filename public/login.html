@@ -6,9 +6,7 @@
     <title>Login | Chattrexx</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = { darkMode: "class" };
-    </script>
+    <script src="/js/tailwind-config.js"></script>
 
     <style>
       body {
@@ -113,6 +111,8 @@
             id="email"
             type="email"
             required
+            maxlength="254"
+            autocomplete="email"
             class="input-field w-full px-3 sm:px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white text-sm sm:text-base"
             placeholder="Email"
           />
@@ -120,6 +120,8 @@
             id="password"
             type="password"
             required
+            maxlength="128"
+            autocomplete="current-password"
             class="input-field w-full px-3 sm:px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white text-sm sm:text-base"
             placeholder="Password"
           />
@@ -127,6 +129,7 @@
           <p id="errorMsg" class="text-xs sm:text-sm text-red-500 hidden"></p>
 
           <button
+            id="loginSubmitBtn"
             type="submit"
             class="btn-primary w-full text-white py-2.5 rounded-lg font-medium text-sm sm:text-base"
           >
@@ -147,11 +150,14 @@
         <!-- GOOGLE LOGIN -->
         <button
           id="googleLoginBtn"
+          type="button"
           class="google-btn w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-800"
         >
           <img
             id="googleIcon"
             src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+            alt="Google"
+            referrerpolicy="no-referrer"
             class="w-5 h-5"
           />
           <span
@@ -174,138 +180,7 @@
       </div>
     </div>
 
-    <!-- 🔥 FIREBASE AUTH -->
-    <script type="module">
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-      import {
-        getAuth,
-        signInWithEmailAndPassword,
-        GoogleAuthProvider,
-        signInWithPopup,
-        signInWithRedirect,
-        getRedirectResult,
-      } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-      import {
-        getFirestore,
-        doc,
-        setDoc,
-      } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-
-      import {
-  setPersistence,
-  browserLocalPersistence
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-
-
-      // 🔴 YOUR FIREBASE CONFIG
-      const firebaseConfig = {
-        apiKey: "AIzaSyDrQdx0vy_hDvb7jO3Z12YXrOFkl1Zl-jw",
-        authDomain: "chattrexx.firebaseapp.com",
-        projectId: "chattrexx",
-        storageBucket: "chattrexx.firebasestorage.app",
-        messagingSenderId: "23495067369",
-        appId: "1:23495067369:web:8140a94606b45c81d6d278",
-        measurementId: "G-5YKSCL74YK",
-      };
-
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-      const provider = new GoogleAuthProvider();
-
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-      const form = document.getElementById("loginForm");
-      const errorMsg = document.getElementById("errorMsg");
-      const googleLoginBtn = document.getElementById("googleLoginBtn");
-      const googleIcon = document.getElementById("googleIcon");
-      const googleBtnText = document.getElementById("googleBtnText");
-
-      // HANDLE REDIRECT RESULT FIRST (MOBILE)
-      async function handleRedirectResult() {
-        try {
-          const result = await getRedirectResult(auth);
-          if (result?.user) {
-            showLoading(true);
-            await saveUser(result.user);
-            window.location.href = "/chat.html";
-          }
-        } catch (err) {
-          console.error("Redirect error:", err);
-          errorMsg.textContent = err.message;
-          errorMsg.classList.remove("hidden");
-        }
-      }
-
-      // Check for redirect result on page load
-      handleRedirectResult();
-
-      // EMAIL LOGIN
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        errorMsg.classList.add("hidden");
-
-        try {
-          await signInWithEmailAndPassword(auth, email.value, password.value);
-          window.location.href = "/chat.html";
-        } catch (err) {
-          errorMsg.textContent = err.message;
-          errorMsg.classList.remove("hidden");
-        }
-      });
-
-      // GOOGLE LOGIN BUTTON
-      googleLoginBtn.addEventListener("click", async () => {
-        errorMsg.classList.add("hidden");
-        
-        try {
-          if (isMobile) {
-            showLoading(true);
-            await signInWithRedirect(auth, provider);
-          } else {
-            showLoading(true);
-            const result = await signInWithPopup(auth, provider);
-            await saveUser(result.user);
-            window.location.href = "/chat.html";
-          }
-        } catch (err) {
-          showLoading(false);
-          errorMsg.textContent = err.message;
-          errorMsg.classList.remove("hidden");
-        }
-      });
-
-      function showLoading(loading) {
-        if (loading) {
-          googleIcon.style.display = "none";
-          googleBtnText.innerHTML = '<span class="loading"></span>';
-          googleLoginBtn.disabled = true;
-          googleLoginBtn.style.opacity = "0.6";
-        } else {
-          googleIcon.style.display = "block";
-          googleBtnText.textContent = "Continue with Google";
-          googleLoginBtn.disabled = false;
-          googleLoginBtn.style.opacity = "1";
-        }
-      }
-
-      async function saveUser(user) {
-        try {
-          await setDoc(
-            doc(db, "users", user.uid),
-            {
-              username: user.displayName,
-              email: user.email,
-              photoURL: user.photoURL,
-              provider: "google",
-              lastLogin: new Date(),
-            },
-            { merge: true }
-          );
-        } catch (err) {
-          console.error("Error saving user:", err);
-        }
-      }
-    </script>
+    <!-- FIREBASE AUTH -->
+    <script type="module" src="/js/login.js"></script>
   </body>
 </html>

@@ -11,9 +11,7 @@
     <title>Chat | Chattrexx</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = { darkMode: "class" };
-    </script>
+    <script src="/js/tailwind-config.js"></script>
 
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
@@ -146,7 +144,7 @@
   </head>
 
   <body>
-    <div class="app-container">
+    <div class="app-container hidden">
       <!-- Header -->
       <header
         class="header py-3 sm:py-4 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 shadow-sm"
@@ -202,6 +200,7 @@
             <input
               id="messageInput"
               type="text"
+              maxlength="1000"
               placeholder="Type your message..."
               autocomplete="off"
               class="input-field flex-1 px-3 sm:px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-white text-base"
@@ -220,197 +219,6 @@
     </div>
 
     <!-- FIREBASE CHAT LOGIC -->
-    <script type="module">
-      let shouldScrollAfterSend = false;
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-      import {
-        getAuth,
-        onAuthStateChanged,
-        signOut,
-      } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-      import {
-        getFirestore,
-        collection,
-        addDoc,
-        query,
-        orderBy,
-        limit,
-        onSnapshot,
-        serverTimestamp,
-        Timestamp,
-      } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-
-      const firebaseConfig = {
-        apiKey: "AIzaSyDrQdx0vy_hDvb7jO3Z12YXrOFkl1Zl-jw",
-        authDomain: "chattrexx.firebaseapp.com",
-        projectId: "chattrexx",
-        storageBucket: "chattrexx.firebasestorage.app",
-        messagingSenderId: "23495067369",
-        appId: "1:23495067369:web:8140a94606b45c81d6d278",
-        measurementId: "G-5YKSCL74YK",
-      };
-
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-
-      const messagesDiv = document.getElementById("messages");
-      const messagesContainer = document.querySelector(".messages-container");
-      const input = document.getElementById("messageInput");
-      const sendBtn = document.getElementById("sendBtn");
-      const welcome = document.getElementById("welcome");
-
-      let currentUser = null;
-
-      // Auth guard
-      onAuthStateChanged(auth, (user) => {
-        if (!user) {
-          window.location.href = "/login.html";
-          return;
-        }
-        currentUser = user;
-        welcome.textContent = user.displayName || user.email;
-        listenForMessages();
-      });
-
-      // Real-time messages listener
-      let isInitialLoad = true;
-
-      function listenForMessages() {
-        const q = query(
-          collection(db, "messages"),
-          orderBy("timestamp", "asc"),
-          limit(100)
-        );
-
-        onSnapshot(q, (snapshot) => {
-          snapshot.docChanges().forEach((change) => {
-            if (change.type === "added") {
-              const data = change.doc.data();
-              renderMessage(
-                data.username,
-                data.text,
-                data.timestamp?.toDate().toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })
-              );
-            }
-          });
-
-          if (isInitialLoad) {
-            scrollToBottom();
-          } else if (shouldScrollAfterSend) {
-            scrollToBottom();
-            shouldScrollAfterSend = false;
-          } else if (isUserAtBottom()) {
-            // Someone else sent a message and user is already near bottom
-            scrollToBottom();
-          }
-
-          isInitialLoad = false;
-        });
-      }
-
-      // Check if user is at bottom of messages
-      function isUserAtBottom() {
-        const threshold = 100;
-        return (
-          messagesContainer.scrollHeight -
-            messagesContainer.scrollTop -
-            messagesContainer.clientHeight <
-          threshold
-        );
-      }
-
-      // Render message bubble
-      function renderMessage(user, text, time) {
-        const isSelf = user === (currentUser.displayName || currentUser.email);
-        const div = document.createElement("div");
-        div.className = `message ${isSelf ? "text-right" : "text-left"}`;
-
-        const sanitizedText = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-        div.innerHTML = `
-      <div class="text-xs text-gray-500 dark:text-gray-400 mb-1 ${
-        isSelf ? "mr-1" : "ml-1"
-      }">
-        ${user} ${time ? "• " + time : ""}
-      </div>
-      <div class="inline-block px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl max-w-[85%] sm:max-w-md lg:max-w-lg break-words shadow-sm ${
-        isSelf
-          ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white"
-          : "bg-white dark:bg-gray-700 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600"
-      }">
-        ${sanitizedText}
-      </div>
-    `;
-
-        messagesDiv.appendChild(div);
-      }
-
-      // Scroll to bottom helper
-      function scrollToBottom() {
-        requestAnimationFrame(() => {
-          messagesContainer.scrollTop = messagesContainer.scrollHeight;
-        });
-      }
-      async function sendMessage() {
-        const text = input.value.trim();
-        if (!text) return;
-
-        try {
-          const FIFTEEN_DAYS = 15 * 24 * 60 * 60 * 1000;
-
-          // Mark that this send came from the current user
-          shouldScrollAfterSend = true;
-
-          input.value = "";
-
-          await addDoc(collection(db, "messages"), {
-            text,
-            username: currentUser.displayName || currentUser.email,
-            timestamp: serverTimestamp(),
-            expireAt: Timestamp.fromMillis(Date.now() + FIFTEEN_DAYS),
-          });
-        } catch (error) {
-          console.error("Error sending message:", error);
-          input.value = text;
-          shouldScrollAfterSend = false;
-        }
-      }
-
-      // Event listeners
-      sendBtn.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        sendMessage();
-      });
-
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          sendMessage();
-        }
-      });
-
-      input.addEventListener("keypress", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          sendMessage();
-        }
-      });
-
-      // Logout
-      document
-        .getElementById("logoutBtn")
-        .addEventListener("click", async () => {
-          try {
-            await signOut(auth);
-            window.location.href = "/login.html";
-          } catch (error) {
-            console.error("Logout error:", error);
-          }
-        });
-    </script>
+    <script type="module" src="/js/chat.js"></script>
   </body>
 </html>
