@@ -130,6 +130,7 @@ const generalLimiter = rateLimit({
   max: 300,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: { error: "Too many requests. Please try again later." },
 });
 
@@ -138,6 +139,7 @@ const configLimiter = rateLimit({
   max: 60,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: { error: "Too many config requests. Please slow down." },
 });
 
@@ -211,6 +213,11 @@ app.use(
     dotfiles: "deny",
     index: false,
     etag: true,
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith(".html") || filePath.endsWith(".js")) {
+        res.setHeader("Cache-Control", "no-cache");
+      }
+    },
   })
 );
 

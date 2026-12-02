@@ -165,11 +165,11 @@ async function init() {
       }
     });
   } catch (err) {
-    console.error(
-      "Authentication initialization failed:",
-      err?.code || err?.message || "unknown"
+    const detail = err?.code || err?.message || "unknown";
+    console.error("Authentication initialization failed:", detail);
+    showError(
+      `Unable to initialize authentication (${detail}). Please check your connection and try again.`
     );
-    showError("Unable to initialize authentication. Please check your connection and try again.");
   }
 }
 
