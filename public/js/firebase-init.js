@@ -1,19 +1,12 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import {
-  initializeAuth,
-  getAuth,
-  indexedDBLocalPersistence,
-  browserLocalPersistence,
-  browserSessionPersistence,
-  browserPopupRedirectResolver,
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 let servicesPromise = null;
 
 /**
  * Fetches Firebase configuration from the server at runtime and initializes
- * Firebase App, Auth (with explicit mobile-safe persistence), and Firestore once.
+ * Firebase App, Auth, and Firestore once.
  */
 export function getFirebaseServices() {
   if (!servicesPromise) {
@@ -31,24 +24,7 @@ export function getFirebaseServices() {
 
       const firebaseConfig = await response.json();
       const app = initializeApp(firebaseConfig);
-
-      let auth;
-      try {
-        auth = initializeAuth(app, {
-          persistence: [
-            indexedDBLocalPersistence,
-            browserLocalPersistence,
-            browserSessionPersistence,
-          ],
-          popupRedirectResolver: browserPopupRedirectResolver,
-        });
-      } catch (err) {
-        if (err?.code === "auth/already-initialized") {
-          auth = getAuth(app);
-        } else {
-          throw err;
-        }
-      }
+      const auth = getAuth(app);
 
       await auth.authStateReady();
       const db = getFirestore(app);

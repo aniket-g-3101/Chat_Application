@@ -105,8 +105,12 @@ async function init() {
         showError(mapAuthError(err));
       }
     });
-  } catch {
-    showError("Unable to initialize registration. Please refresh the page.");
+  } catch (err) {
+    console.error(
+      "Registration initialization failed:",
+      err?.code || err?.message || "unknown"
+    );
+    showError("Unable to initialize registration. Please check your connection and try again.");
   }
 }
 

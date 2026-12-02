@@ -156,8 +156,12 @@ async function init() {
         showGoogleLoading(false);
       }
     });
-  } catch {
-    showError("Unable to initialize authentication. Please refresh the page.");
+  } catch (err) {
+    console.error(
+      "Authentication initialization failed:",
+      err?.code || err?.message || "unknown"
+    );
+    showError("Unable to initialize authentication. Please check your connection and try again.");
   }
 }
 
