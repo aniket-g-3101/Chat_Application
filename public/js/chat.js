@@ -170,6 +170,7 @@ async function sendMessage(db) {
 async function init() {
   try {
     const { auth, db } = await getFirebaseServices();
+    await auth.authStateReady();
 
     onAuthStateChanged(auth, (user) => {
       if (!user) {
@@ -211,8 +212,8 @@ async function init() {
         console.error("Logout error:", error?.code || "unknown");
       }
     });
-  } catch {
-    window.location.replace("/login.html");
+  } catch (err) {
+    console.error("Chat initialization failed:", err?.code || "unknown");
   }
 }
 

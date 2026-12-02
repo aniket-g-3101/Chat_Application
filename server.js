@@ -84,6 +84,7 @@ app.use(
           "https://*.firebaseio.com",
           "wss://*.firebaseio.com",
           "https://*.firebaseapp.com",
+          "https://accounts.google.com",
           authDomainOrigin,
         ],
         frameSrc: [
@@ -149,6 +150,11 @@ app.get("/health", (req, res) => {
 
 // Serve Firebase web configuration dynamically from environment variables
 app.get("/api/firebase-config", configLimiter, (req, res) => {
+  const secFetchSite = req.get("sec-fetch-site");
+  if (secFetchSite === "cross-site") {
+    return res.status(403).json({ error: "Forbidden origin" });
+  }
+
   const origin = req.get("origin");
   const host = req.get("host");
   if (origin && host) {
@@ -183,9 +189,15 @@ app.use("/api", (req, res) => {
   res.status(404).json({ error: "Endpoint not found" });
 });
 
-// Block hidden dotfile/dotdir probing (e.g., /.env, /.git/config)
+// Block hidden dotfile/dotdir probing (including URL-encoded variants like /%2eenv)
 app.use((req, res, next) => {
-  const segments = req.path.split("/").filter(Boolean);
+  let decodedPath = req.path;
+  try {
+    decodedPath = decodeURIComponent(req.path);
+  } catch {
+    return res.status(400).send("Bad request");
+  }
+  const segments = decodedPath.split("/").filter(Boolean);
   if (segments.some((seg) => seg.startsWith("."))) {
     return res.status(404).send("Not found");
   }

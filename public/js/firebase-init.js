@@ -1,12 +1,19 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import {
+  initializeAuth,
+  getAuth,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  browserPopupRedirectResolver,
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 let servicesPromise = null;
 
 /**
  * Fetches Firebase configuration from the server at runtime and initializes
- * Firebase App, Auth, and Firestore once per page load.
+ * Firebase App, Auth (with explicit mobile-safe persistence), and Firestore once.
  */
 export function getFirebaseServices() {
   if (!servicesPromise) {
@@ -24,7 +31,26 @@ export function getFirebaseServices() {
 
       const firebaseConfig = await response.json();
       const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
+
+      let auth;
+      try {
+        auth = initializeAuth(app, {
+          persistence: [
+            indexedDBLocalPersistence,
+            browserLocalPersistence,
+            browserSessionPersistence,
+          ],
+          popupRedirectResolver: browserPopupRedirectResolver,
+        });
+      } catch (err) {
+        if (err?.code === "auth/already-initialized") {
+          auth = getAuth(app);
+        } else {
+          throw err;
+        }
+      }
+
+      await auth.authStateReady();
       const db = getFirestore(app);
       return { app, auth, db };
     })();
@@ -55,6 +81,10 @@ export function mapAuthError(err) {
       return "Sign-in was cancelled.";
     case "auth/popup-blocked":
       return "Sign-in popup was blocked by your browser. Please allow popups and try again.";
+    case "auth/unauthorized-domain":
+      return "This domain is not authorized for sign-in.";
+    case "auth/operation-not-supported-in-this-environment":
+      return "Sign-in is not supported in this browser environment.";
     case "auth/network-request-failed":
       return "Network error. Please check your connection and try again.";
     default:

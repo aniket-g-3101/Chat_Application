@@ -53,6 +53,7 @@ function validateInputs(username, email, password, confirm) {
 async function init() {
   try {
     const { auth, db } = await getFirebaseServices();
+    await auth.authStateReady();
 
     onAuthStateChanged(auth, (user) => {
       if (user && !isRegistering) {
@@ -88,6 +89,7 @@ async function init() {
         await updateProfile(userCred.user, {
           displayName: username,
         });
+        await userCred.user.getIdToken(true);
 
         await setDoc(doc(db, "users", userCred.user.uid), {
           username,
@@ -95,6 +97,7 @@ async function init() {
           createdAt: serverTimestamp(),
         });
 
+        await auth.authStateReady();
         window.location.replace("/chat.html");
       } catch (err) {
         isRegistering = false;

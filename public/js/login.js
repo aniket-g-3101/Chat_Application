@@ -22,7 +22,6 @@ const googleLoginBtn = document.getElementById("googleLoginBtn");
 const googleIcon = document.getElementById("googleIcon");
 const googleBtnText = document.getElementById("googleBtnText");
 
-const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 let isAuthenticating = false;
 
 function showError(message) {
@@ -75,14 +74,16 @@ async function init() {
   try {
     const { auth, db } = await getFirebaseServices();
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
 
-    // Check redirect result first for mobile sign-in
+    // Check redirect result first in case a fallback redirect flow completed
     isAuthenticating = true;
     try {
       const result = await getRedirectResult(auth);
       if (result?.user) {
         showGoogleLoading(true);
         await saveUser(db, result.user);
+        await auth.authStateReady();
         window.location.replace("/chat.html");
         return;
       }
@@ -91,6 +92,8 @@ async function init() {
     } finally {
       isAuthenticating = false;
     }
+
+    await auth.authStateReady();
 
     // Redirect already-authenticated users to chat
     onAuthStateChanged(auth, (user) => {
@@ -114,6 +117,7 @@ async function init() {
       submitBtn.disabled = true;
       try {
         await signInWithEmailAndPassword(auth, email, password);
+        await auth.authStateReady();
         window.location.replace("/chat.html");
       } catch (err) {
         isAuthenticating = false;
@@ -128,17 +132,28 @@ async function init() {
       showGoogleLoading(true);
 
       try {
-        if (isMobile) {
-          await signInWithRedirect(auth, provider);
-        } else {
-          const result = await signInWithPopup(auth, provider);
-          await saveUser(db, result.user);
-          window.location.replace("/chat.html");
-        }
+        // Use signInWithPopup on both desktop and mobile (inside direct click gesture)
+        // to avoid cross-origin storage partitioning failures with signInWithRedirect.
+        const result = await signInWithPopup(auth, provider);
+        await saveUser(db, result.user);
+        await auth.authStateReady();
+        window.location.replace("/chat.html");
       } catch (err) {
+        if (
+          err?.code === "auth/popup-blocked" ||
+          err?.code === "auth/operation-not-supported-in-this-environment"
+        ) {
+          try {
+            await signInWithRedirect(auth, provider);
+            return;
+          } catch (redirectErr) {
+            showError(mapAuthError(redirectErr));
+          }
+        } else {
+          showError(mapAuthError(err));
+        }
         isAuthenticating = false;
         showGoogleLoading(false);
-        showError(mapAuthError(err));
       }
     });
   } catch {

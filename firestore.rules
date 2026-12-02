@@ -10,7 +10,7 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function validUserPayload() {
+    function validUserPayload(isUpdate) {
       let data = request.resource.data;
       return data.keys().hasOnly([
         'username',
@@ -24,22 +24,32 @@ service cloud.firestore {
       && data.username.size() >= 1
       && data.username.size() <= 50
       && (!('email' in data) || data.email == '' || data.email == request.auth.token.email)
-      && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 2048))
+      && (!('photoURL' in data) || (
+        data.photoURL is string
+        && data.photoURL.size() <= 2048
+        && (data.photoURL == '' || data.photoURL.matches('^https://.*'))
+      ))
       && (!('provider' in data) || data.provider in ['password', 'google'])
-      && (!('createdAt' in data) || data.createdAt == request.time)
+      && (
+        isUpdate
+          ? (!('createdAt' in data) || ('createdAt' in resource.data && data.createdAt == resource.data.createdAt))
+          : (!('createdAt' in data) || data.createdAt == request.time)
+      )
       && (!('lastLogin' in data) || data.lastLogin == request.time);
     }
 
     // User profiles: strict owner-only read/write prevents email harvesting & tampering
     match /users/{userId} {
       allow read: if isOwner(userId);
-      allow create, update: if isOwner(userId) && validUserPayload();
+      allow create: if isOwner(userId) && validUserPayload(false);
+      allow update: if isOwner(userId) && validUserPayload(true);
       allow delete: if false;
     }
 
-    // Chat messages: authenticated read, strict schema + anti-spoofing + immutable
+    // Chat messages: authenticated read (bounded query), strict schema + anti-spoofing + immutable
     match /messages/{messageId} {
-      allow read: if isSignedIn();
+      allow get: if isSignedIn();
+      allow list: if isSignedIn() && request.query.limit <= 100;
       allow create: if isSignedIn()
         && request.resource.data.keys().hasOnly([
           'text',
@@ -55,6 +65,9 @@ service cloud.firestore {
         && request.resource.data.username is string
         && request.resource.data.username.size() >= 1
         && request.resource.data.username.size() <= 60
+        && (!('name' in request.auth.token)
+          || request.resource.data.username == request.auth.token.name
+          || request.resource.data.username == request.auth.token.email)
         && request.resource.data.timestamp == request.time
         && request.resource.data.expireAt is timestamp
         && request.resource.data.expireAt > request.time
