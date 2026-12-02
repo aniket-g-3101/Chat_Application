@@ -12,7 +12,10 @@ import {
   serverTimestamp,
   Timestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-import { getFirebaseServices } from "/js/firebase-init.js";
+import {
+  getFirebaseServices,
+  waitForAuthReady,
+} from "/js/firebase-init.js";
 
 const MAX_MESSAGE_LENGTH = 1000;
 const SEND_COOLDOWN_MS = 400;
@@ -170,11 +173,7 @@ async function sendMessage(db) {
 async function init() {
   try {
     const { auth, db } = await getFirebaseServices();
-    try {
-      await auth.authStateReady();
-    } catch {
-      // Continue with onAuthStateChanged even if persistence hydration warns
-    }
+    await waitForAuthReady(auth);
 
     onAuthStateChanged(auth, (user) => {
       if (!user) {

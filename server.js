@@ -1,8 +1,8 @@
-require("dotenv").config({ quiet: true });
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
 const express = require("express");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
-const path = require("path");
 
 const app = express();
 const isProd = process.env.NODE_ENV === "production";
@@ -29,22 +29,24 @@ const requiredFirebaseVars = [
 ];
 
 function getFirebaseConfig() {
-  const missing = requiredFirebaseVars.filter((key) => !process.env[key]);
+  const missing = requiredFirebaseVars.filter(
+    (key) => !process.env[key]?.trim()
+  );
   if (missing.length > 0) {
     return null;
   }
 
   const config = {
-    apiKey: process.env.FIREBASE_API_KEY,
-    authDomain: process.env.FIREBASE_AUTH_DOMAIN,
-    projectId: process.env.FIREBASE_PROJECT_ID,
-    storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
-    messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
-    appId: process.env.FIREBASE_APP_ID,
+    apiKey: process.env.FIREBASE_API_KEY.trim(),
+    authDomain: process.env.FIREBASE_AUTH_DOMAIN.trim(),
+    projectId: process.env.FIREBASE_PROJECT_ID.trim(),
+    storageBucket: process.env.FIREBASE_STORAGE_BUCKET.trim(),
+    messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID.trim(),
+    appId: process.env.FIREBASE_APP_ID.trim(),
   };
 
-  if (process.env.FIREBASE_MEASUREMENT_ID) {
-    config.measurementId = process.env.FIREBASE_MEASUREMENT_ID;
+  if (process.env.FIREBASE_MEASUREMENT_ID?.trim()) {
+    config.measurementId = process.env.FIREBASE_MEASUREMENT_ID.trim();
   }
 
   return config;
@@ -162,8 +164,12 @@ app.get("/api/firebase-config", configLimiter, (req, res) => {
   const host = forwardedHost || req.get("host");
   if (origin && host) {
     try {
-      const originHost = new URL(origin).host;
-      if (originHost !== host) {
+      const originUrl = new URL(origin);
+      const defaultPort = originUrl.protocol === "https:" ? ":443" : ":80";
+      const normalizedHost = host.endsWith(defaultPort)
+        ? host.slice(0, -defaultPort.length)
+        : host;
+      if (originUrl.host !== host && originUrl.host !== normalizedHost) {
         return res.status(403).json({ error: "Forbidden origin" });
       }
     } catch {

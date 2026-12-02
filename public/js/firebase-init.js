@@ -26,12 +26,7 @@ export function getFirebaseServices() {
         const firebaseConfig = await response.json();
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-
-        try {
-          await auth.authStateReady();
-        } catch (stateErr) {
-          console.warn("authStateReady fallback:", stateErr?.code || stateErr?.message);
-        }
+        await waitForAuthReady(auth);
 
         const db = getFirestore(app);
         return { app, auth, db };
@@ -42,6 +37,17 @@ export function getFirebaseServices() {
     })();
   }
   return servicesPromise;
+}
+
+/**
+ * Waits for Firebase Auth persistence hydration without rejecting on restricted browsers.
+ */
+export async function waitForAuthReady(auth) {
+  try {
+    await auth.authStateReady();
+  } catch (stateErr) {
+    console.warn("authStateReady fallback:", stateErr?.code || stateErr?.message);
+  }
 }
 
 /**

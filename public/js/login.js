@@ -11,7 +11,11 @@ import {
   setDoc,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-import { getFirebaseServices, mapAuthError } from "/js/firebase-init.js";
+import {
+  getFirebaseServices,
+  waitForAuthReady,
+  mapAuthError,
+} from "/js/firebase-init.js";
 
 const form = document.getElementById("loginForm");
 const emailInput = document.getElementById("email");
@@ -23,6 +27,10 @@ const googleIcon = document.getElementById("googleIcon");
 const googleBtnText = document.getElementById("googleBtnText");
 
 let isAuthenticating = false;
+let isCheckingRedirect = true;
+let resolvedServices = null;
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
 
 function showError(message) {
   errorMsg.textContent = message;
@@ -70,22 +78,83 @@ async function saveUser(db, user) {
   }
 }
 
-async function waitForAuthReady(auth) {
-  try {
-    await auth.authStateReady();
-  } catch {
-    // Continue with onAuthStateChanged even if persistence hydration warns
+async function ensureServices() {
+  if (!resolvedServices) {
+    resolvedServices = await getFirebaseServices();
   }
+  return resolvedServices;
 }
+
+function formatError(err) {
+  if (err?.message?.startsWith("Config request failed")) {
+    return `Unable to initialize authentication (${err.message}). Please check your connection and try again.`;
+  }
+  return mapAuthError(err);
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearError();
+
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  if (!email || !password) {
+    showError("Please enter both email and password.");
+    return;
+  }
+
+  isAuthenticating = true;
+  submitBtn.disabled = true;
+  try {
+    const { auth } = await ensureServices();
+    await signInWithEmailAndPassword(auth, email, password);
+    await waitForAuthReady(auth);
+    window.location.replace("/chat.html");
+  } catch (err) {
+    isAuthenticating = false;
+    submitBtn.disabled = false;
+    showError(formatError(err));
+  }
+});
+
+googleLoginBtn.addEventListener("click", async () => {
+  clearError();
+  isAuthenticating = true;
+  showGoogleLoading(true);
+
+  try {
+    // Keep signInWithPopup synchronous inside the click gesture when services are ready
+    const { auth, db } = resolvedServices || (await ensureServices());
+    const result = await signInWithPopup(auth, googleProvider);
+    await saveUser(db, result.user);
+    await waitForAuthReady(auth);
+    window.location.replace("/chat.html");
+  } catch (err) {
+    if (
+      err?.code === "auth/popup-blocked" ||
+      err?.code === "auth/operation-not-supported-in-this-environment"
+    ) {
+      try {
+        const { auth } = await ensureServices();
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      } catch (redirectErr) {
+        showError(formatError(redirectErr));
+      }
+    } else {
+      showError(formatError(err));
+    }
+    isAuthenticating = false;
+    showGoogleLoading(false);
+  }
+});
 
 async function init() {
   try {
-    const { auth, db } = await getFirebaseServices();
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
+    const { auth, db } = await ensureServices();
 
     // Check redirect result first in case a fallback redirect flow completed
-    isAuthenticating = true;
+    isCheckingRedirect = true;
     try {
       const result = await getRedirectResult(auth);
       if (result?.user) {
@@ -96,72 +165,17 @@ async function init() {
         return;
       }
     } catch (err) {
-      showError(mapAuthError(err));
+      showError(formatError(err));
     } finally {
-      isAuthenticating = false;
+      isCheckingRedirect = false;
     }
 
     await waitForAuthReady(auth);
 
     // Redirect already-authenticated users to chat
     onAuthStateChanged(auth, (user) => {
-      if (user && !isAuthenticating) {
+      if (user && !isAuthenticating && !isCheckingRedirect) {
         window.location.replace("/chat.html");
-      }
-    });
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      clearError();
-
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
-      if (!email || !password) {
-        showError("Please enter both email and password.");
-        return;
-      }
-
-      isAuthenticating = true;
-      submitBtn.disabled = true;
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-        await waitForAuthReady(auth);
-        window.location.replace("/chat.html");
-      } catch (err) {
-        isAuthenticating = false;
-        submitBtn.disabled = false;
-        showError(mapAuthError(err));
-      }
-    });
-
-    googleLoginBtn.addEventListener("click", async () => {
-      clearError();
-      isAuthenticating = true;
-      showGoogleLoading(true);
-
-      try {
-        // Use signInWithPopup on both desktop and mobile (inside direct click gesture)
-        // to avoid cross-origin storage partitioning failures with signInWithRedirect.
-        const result = await signInWithPopup(auth, provider);
-        await saveUser(db, result.user);
-        await waitForAuthReady(auth);
-        window.location.replace("/chat.html");
-      } catch (err) {
-        if (
-          err?.code === "auth/popup-blocked" ||
-          err?.code === "auth/operation-not-supported-in-this-environment"
-        ) {
-          try {
-            await signInWithRedirect(auth, provider);
-            return;
-          } catch (redirectErr) {
-            showError(mapAuthError(redirectErr));
-          }
-        } else {
-          showError(mapAuthError(err));
-        }
-        isAuthenticating = false;
-        showGoogleLoading(false);
       }
     });
   } catch (err) {

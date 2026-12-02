@@ -8,7 +8,11 @@ import {
   setDoc,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-import { getFirebaseServices, mapAuthError } from "/js/firebase-init.js";
+import {
+  getFirebaseServices,
+  waitForAuthReady,
+  mapAuthError,
+} from "/js/firebase-init.js";
 
 const form = document.getElementById("registerForm");
 const usernameInput = document.getElementById("username");
@@ -50,71 +54,72 @@ function validateInputs(username, email, password, confirm) {
   return null;
 }
 
-async function init() {
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearError();
+
+  const username = usernameInput.value.trim();
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  const confirm = confirmInput.value;
+
+  const validationError = validateInputs(username, email, password, confirm);
+  if (validationError) {
+    showError(validationError);
+    return;
+  }
+
+  isRegistering = true;
+  submitBtn.disabled = true;
+
   try {
     const { auth, db } = await getFirebaseServices();
-    try {
-      await auth.authStateReady();
-    } catch {
-      // Continue with onAuthStateChanged even if persistence hydration warns
-    }
+    const userCred = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    await updateProfile(userCred.user, {
+      displayName: username,
+    });
+    await userCred.user.getIdToken(true);
+
+    await setDoc(doc(db, "users", userCred.user.uid), {
+      username,
+      email,
+      createdAt: serverTimestamp(),
+    });
+
+    await waitForAuthReady(auth);
+    window.location.replace("/chat.html");
+  } catch (err) {
+    isRegistering = false;
+    submitBtn.disabled = false;
+    showError(
+      err?.message?.startsWith("Config request failed")
+        ? `Unable to initialize registration (${err.message}). Please check your connection and try again.`
+        : mapAuthError(err)
+    );
+  }
+});
+
+async function init() {
+  try {
+    const { auth } = await getFirebaseServices();
+    await waitForAuthReady(auth);
 
     onAuthStateChanged(auth, (user) => {
       if (user && !isRegistering) {
         window.location.replace("/chat.html");
       }
     });
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      clearError();
-
-      const username = usernameInput.value.trim();
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
-      const confirm = confirmInput.value;
-
-      const validationError = validateInputs(username, email, password, confirm);
-      if (validationError) {
-        showError(validationError);
-        return;
-      }
-
-      isRegistering = true;
-      submitBtn.disabled = true;
-
-      try {
-        const userCred = await createUserWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-        await updateProfile(userCred.user, {
-          displayName: username,
-        });
-        await userCred.user.getIdToken(true);
-
-        await setDoc(doc(db, "users", userCred.user.uid), {
-          username,
-          email,
-          createdAt: serverTimestamp(),
-        });
-
-        await auth.authStateReady();
-        window.location.replace("/chat.html");
-      } catch (err) {
-        isRegistering = false;
-        submitBtn.disabled = false;
-        showError(mapAuthError(err));
-      }
-    });
   } catch (err) {
-    console.error(
-      "Registration initialization failed:",
-      err?.code || err?.message || "unknown"
+    const detail = err?.code || err?.message || "unknown";
+    console.error("Registration initialization failed:", detail);
+    showError(
+      `Unable to initialize registration (${detail}). Please check your connection and try again.`
     );
-    showError("Unable to initialize registration. Please check your connection and try again.");
   }
 }
 
