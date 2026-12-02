@@ -156,7 +156,8 @@ app.get("/api/firebase-config", configLimiter, (req, res) => {
   }
 
   const origin = req.get("origin");
-  const host = req.get("host");
+  const forwardedHost = req.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = forwardedHost || req.get("host");
   if (origin && host) {
     try {
       const originHost = new URL(origin).host;

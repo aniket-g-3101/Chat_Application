@@ -70,6 +70,14 @@ async function saveUser(db, user) {
   }
 }
 
+async function waitForAuthReady(auth) {
+  try {
+    await auth.authStateReady();
+  } catch {
+    // Continue with onAuthStateChanged even if persistence hydration warns
+  }
+}
+
 async function init() {
   try {
     const { auth, db } = await getFirebaseServices();
@@ -83,7 +91,7 @@ async function init() {
       if (result?.user) {
         showGoogleLoading(true);
         await saveUser(db, result.user);
-        await auth.authStateReady();
+        await waitForAuthReady(auth);
         window.location.replace("/chat.html");
         return;
       }
@@ -93,7 +101,7 @@ async function init() {
       isAuthenticating = false;
     }
 
-    await auth.authStateReady();
+    await waitForAuthReady(auth);
 
     // Redirect already-authenticated users to chat
     onAuthStateChanged(auth, (user) => {
@@ -117,7 +125,7 @@ async function init() {
       submitBtn.disabled = true;
       try {
         await signInWithEmailAndPassword(auth, email, password);
-        await auth.authStateReady();
+        await waitForAuthReady(auth);
         window.location.replace("/chat.html");
       } catch (err) {
         isAuthenticating = false;
@@ -136,7 +144,7 @@ async function init() {
         // to avoid cross-origin storage partitioning failures with signInWithRedirect.
         const result = await signInWithPopup(auth, provider);
         await saveUser(db, result.user);
-        await auth.authStateReady();
+        await waitForAuthReady(auth);
         window.location.replace("/chat.html");
       } catch (err) {
         if (

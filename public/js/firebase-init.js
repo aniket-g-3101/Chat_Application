@@ -11,24 +11,34 @@ let servicesPromise = null;
 export function getFirebaseServices() {
   if (!servicesPromise) {
     servicesPromise = (async () => {
-      const response = await fetch("/api/firebase-config", {
-        method: "GET",
-        credentials: "same-origin",
-        cache: "no-store",
-        headers: { Accept: "application/json" },
-      });
+      try {
+        const response = await fetch("/api/firebase-config", {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        });
 
-      if (!response.ok) {
-        throw new Error("Unable to load application configuration.");
+        if (!response.ok) {
+          throw new Error(`Config request failed (${response.status})`);
+        }
+
+        const firebaseConfig = await response.json();
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        try {
+          await auth.authStateReady();
+        } catch (stateErr) {
+          console.warn("authStateReady fallback:", stateErr?.code || stateErr?.message);
+        }
+
+        const db = getFirestore(app);
+        return { app, auth, db };
+      } catch (err) {
+        servicesPromise = null;
+        throw err;
       }
-
-      const firebaseConfig = await response.json();
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-
-      await auth.authStateReady();
-      const db = getFirestore(app);
-      return { app, auth, db };
     })();
   }
   return servicesPromise;

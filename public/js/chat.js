@@ -170,7 +170,11 @@ async function sendMessage(db) {
 async function init() {
   try {
     const { auth, db } = await getFirebaseServices();
-    await auth.authStateReady();
+    try {
+      await auth.authStateReady();
+    } catch {
+      // Continue with onAuthStateChanged even if persistence hydration warns
+    }
 
     onAuthStateChanged(auth, (user) => {
       if (!user) {
