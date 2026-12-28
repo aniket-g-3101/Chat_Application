@@ -17,115 +17,122 @@
 
   <body>
     <div class="auth-shell">
-      <!-- Architectural product showcase (desktop) -->
+      <!-- Architectural 3D Stage (desktop) -->
       <aside
-        class="showcase-pane hidden lg:flex flex-col justify-between p-12 xl:p-16"
-        aria-label="Chattrexx onboarding details"
+        class="stage-pane hidden lg:flex flex-col justify-between p-12 xl:p-16"
+        data-tilt-stage
+        aria-label="Chattrexx onboarding preview"
       >
-        <div class="showcase-grid-lines"></div>
+        <div class="stage-horizon-grid" aria-hidden="true"></div>
+        <div class="stage-top-sheen" aria-hidden="true"></div>
 
+        <!-- 3D spinning prism brand mark -->
         <div class="relative z-10 flex items-center gap-3">
-          <span
-            class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 dark:bg-blue-600 shadow-sm"
-            aria-hidden="true"
-          >
-            <svg
-              class="w-5 h-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path d="M12 3L3 7.5L12 12L21 7.5L12 3Z" fill="#93C5FD" />
-              <path
-                d="M3 16.5L12 21L21 16.5V11.5L12 16L3 11.5V16.5Z"
-                fill="#3B82F6"
-              />
-            </svg>
-          </span>
-          <span class="font-display text-lg font-semibold text-slate-900 dark:text-white">
+          <div class="prism-scene" aria-hidden="true">
+            <div class="prism-cube">
+              <div class="prism-face front"></div>
+              <div class="prism-face back"></div>
+              <div class="prism-face right"></div>
+              <div class="prism-face left"></div>
+              <div class="prism-face top"></div>
+              <div class="prism-face bottom"></div>
+            </div>
+          </div>
+          <span class="font-display text-xl font-semibold text-white">
             Chattrexx
           </span>
         </div>
 
-        <div class="relative z-10 my-auto py-10 max-w-lg">
+        <div class="relative z-10 my-auto py-8 max-w-lg stage-enter">
           <h2
-            class="font-display text-3xl xl:text-4xl font-semibold leading-tight text-slate-900 dark:text-white mb-4"
+            class="font-display text-3xl xl:text-[2.6rem] font-semibold leading-[1.1] text-white mb-4"
           >
             Set up your handle once and join from any device.
           </h2>
-          <p class="text-base leading-relaxed text-slate-600 dark:text-slate-300 max-w-[42ch] mb-8">
-            Your display name shows next to every message you send and stays synced across sessions.
+          <p class="text-base leading-relaxed text-slate-300 max-w-[40ch] mb-10">
+            Your display name shows beside every message you send and stays synced across sessions.
           </p>
 
-          <div class="preview-frame p-6 space-y-5">
-            <div class="anim-bubble-1 flex items-start gap-3.5">
-              <span
-                class="mt-0.5 inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold"
-              >
-                01
-              </span>
-              <div>
-                <p class="text-sm font-semibold text-slate-900 dark:text-white">
-                  Choose a room handle
-                </p>
-                <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-                  3 to 30 characters with letters, numbers, spaces, dots, hyphens, or underscores.
-                </p>
-              </div>
-            </div>
+          <!-- Interactive 3D step deck synced with focused inputs -->
+          <div class="tilt-stage">
+            <div class="tilt-surface" data-tilt-surface>
+              <div class="slab-backplate" aria-hidden="true"></div>
 
-            <div class="border-t border-slate-200 dark:border-slate-700"></div>
+              <div class="slab-card p-6 space-y-3.5">
+                <div class="slab-specular" aria-hidden="true"></div>
 
-            <div class="anim-bubble-2 flex items-start gap-3.5">
-              <span
-                class="mt-0.5 inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold"
-              >
-                02
-              </span>
-              <div>
-                <p class="text-sm font-semibold text-slate-900 dark:text-white">
-                  Protect your account
-                </p>
-                <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-                  Use at least 8 characters combining letters and numbers.
-                </p>
-              </div>
-            </div>
+                <div class="step-plate" data-step-card="1" data-active="true">
+                  <div class="flex items-start gap-3.5">
+                    <span
+                      class="mt-0.5 inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-blue-500/20 border border-blue-400/35 text-blue-300 text-xs font-semibold"
+                    >
+                      01
+                    </span>
+                    <div>
+                      <p class="text-sm font-semibold text-white">
+                        Choose a room handle
+                      </p>
+                      <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                        3 to 30 characters with letters, numbers, spaces, dots, hyphens, or underscores.
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
-            <div class="border-t border-slate-200 dark:border-slate-700"></div>
+                <div class="step-plate" data-step-card="2" data-active="false">
+                  <div class="flex items-start gap-3.5">
+                    <span
+                      class="mt-0.5 inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-blue-500/20 border border-blue-400/35 text-blue-300 text-xs font-semibold"
+                    >
+                      02
+                    </span>
+                    <div>
+                      <p class="text-sm font-semibold text-white">
+                        Protect your account
+                      </p>
+                      <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                        Use at least 8 characters combining letters and numbers.
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
-            <div class="anim-bubble-3 flex items-start gap-3.5">
-              <span
-                class="mt-0.5 inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold"
-              >
-                03
-              </span>
-              <div>
-                <p class="text-sm font-semibold text-slate-900 dark:text-white">
-                  Start chatting immediately
-                </p>
-                <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-                  Your account signs straight into the live room once created.
-                </p>
+                <div class="step-plate" data-step-card="3" data-active="false">
+                  <div class="flex items-start gap-3.5">
+                    <span
+                      class="mt-0.5 inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-xs font-semibold"
+                    >
+                      03
+                    </span>
+                    <div>
+                      <p class="text-sm font-semibold text-white">
+                        Enter the live room
+                      </p>
+                      <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                        Your account signs straight in as soon as registration completes.
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <p class="relative z-10 text-xs text-slate-500 dark:text-slate-400">
-          Powered by Firebase Authentication and Firestore. Messages auto-expire after 15 days.
+        <p class="relative z-10 text-xs text-slate-400">
+          Secured with Firebase Authentication, Firestore security rules, and strict CSP headers.
         </p>
       </aside>
 
-      <!-- Focused registration workspace -->
+      <!-- Focused Tactile Form Workspace -->
       <main
-        class="flex flex-col justify-between px-5 py-8 sm:px-10 sm:py-12 lg:px-14"
+        class="workspace-pane flex flex-col justify-between px-5 py-8 sm:px-10 sm:py-12 lg:px-14"
       >
         <!-- Mobile & tablet brand header -->
         <header class="flex lg:hidden items-center max-w-[420px] w-full mx-auto mb-6">
           <div class="flex items-center gap-2.5">
             <span
-              class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 dark:bg-blue-600"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 shadow-md"
               aria-hidden="true"
             >
               <svg
@@ -141,162 +148,178 @@
                 />
               </svg>
             </span>
-            <span class="font-display text-base font-semibold text-slate-900 dark:text-white">
+            <span class="font-display text-base font-semibold text-slate-900">
               Chattrexx
             </span>
           </div>
         </header>
 
-        <div class="my-auto w-full max-w-[420px] mx-auto anim-rise">
-          <div class="mb-7">
-            <h1
-              class="font-display text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white mb-2"
-            >
-              Create your account
-            </h1>
-            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-              Join Chattrexx and start messaging in real time.
-            </p>
-          </div>
-
-          <!-- REGISTER FORM -->
-          <form id="registerForm" class="space-y-4">
-            <div class="space-y-1.5">
-              <label
-                for="username"
-                class="block text-sm font-medium text-slate-700 dark:text-slate-200"
+        <div class="my-auto w-full max-w-[420px] mx-auto">
+          <div class="form-card-3d p-6 sm:p-8">
+            <div class="mb-6">
+              <h1
+                class="font-display text-2xl sm:text-3xl font-semibold text-slate-900 mb-2"
               >
-                Username
-              </label>
-              <input
-                type="text"
-                id="username"
-                required
-                minlength="3"
-                maxlength="30"
-                autocomplete="username"
-                class="auth-input"
-                placeholder="Choose a username"
-              />
-            </div>
-
-            <div class="space-y-1.5">
-              <label
-                for="email"
-                class="block text-sm font-medium text-slate-700 dark:text-slate-200"
-              >
-                Email address
-              </label>
-              <input
-                type="email"
-                id="email"
-                required
-                maxlength="254"
-                autocomplete="email"
-                class="auth-input"
-                placeholder="you@example.com"
-              />
-            </div>
-
-            <div class="space-y-1.5">
-              <label
-                for="password"
-                class="block text-sm font-medium text-slate-700 dark:text-slate-200"
-              >
-                Password
-              </label>
-              <div class="relative">
-                <input
-                  type="password"
-                  id="password"
-                  required
-                  minlength="8"
-                  maxlength="128"
-                  autocomplete="new-password"
-                  class="auth-input pr-16"
-                  placeholder="At least 8 characters"
-                />
-                <button
-                  type="button"
-                  data-toggle-password="password"
-                  class="password-toggle-btn"
-                  aria-label="Show password"
-                  aria-pressed="false"
-                >
-                  Show
-                </button>
-              </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400">
-                Include at least one letter and one number.
+                Create your account
+              </h1>
+              <p class="text-sm sm:text-base text-slate-600">
+                Join Chattrexx and start messaging in real time.
               </p>
             </div>
 
-            <div class="space-y-1.5">
-              <label
-                for="confirmPassword"
-                class="block text-sm font-medium text-slate-700 dark:text-slate-200"
-              >
-                Confirm password
-              </label>
-              <div class="relative">
-                <input
-                  type="password"
-                  id="confirmPassword"
-                  required
-                  minlength="8"
-                  maxlength="128"
-                  autocomplete="new-password"
-                  class="auth-input pr-16"
-                  placeholder="Repeat your password"
-                />
-                <button
-                  type="button"
-                  data-toggle-password="confirmPassword"
-                  class="password-toggle-btn"
-                  aria-label="Show password"
-                  aria-pressed="false"
+            <!-- REGISTER FORM -->
+            <form id="registerForm" class="space-y-4">
+              <div class="space-y-1.5">
+                <label
+                  for="username"
+                  class="block text-sm font-medium text-slate-700"
                 >
-                  Show
+                  Username
+                </label>
+                <input
+                  type="text"
+                  id="username"
+                  required
+                  minlength="3"
+                  maxlength="30"
+                  autocomplete="username"
+                  class="auth-input"
+                  placeholder="Choose a username"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <label
+                  for="email"
+                  class="block text-sm font-medium text-slate-700"
+                >
+                  Email address
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  required
+                  maxlength="254"
+                  autocomplete="email"
+                  class="auth-input"
+                  placeholder="you@example.com"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <label
+                  for="password"
+                  class="block text-sm font-medium text-slate-700"
+                >
+                  Password
+                </label>
+                <div class="relative">
+                  <input
+                    type="password"
+                    id="password"
+                    required
+                    minlength="8"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    class="auth-input pr-16"
+                    placeholder="At least 8 characters"
+                  />
+                  <button
+                    type="button"
+                    data-toggle-password="password"
+                    class="password-toggle-btn"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    Show
+                  </button>
+                </div>
+                <div class="pt-1 space-y-1">
+                  <div class="strength-track" aria-hidden="true">
+                    <div
+                      class="strength-fill"
+                      data-strength-bar
+                      data-level="none"
+                    ></div>
+                  </div>
+                  <p
+                    class="text-xs text-slate-500"
+                    data-strength-label
+                    aria-live="polite"
+                  >
+                    Use 8+ chars with a letter and number.
+                  </p>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <label
+                  for="confirmPassword"
+                  class="block text-sm font-medium text-slate-700"
+                >
+                  Confirm password
+                </label>
+                <div class="relative">
+                  <input
+                    type="password"
+                    id="confirmPassword"
+                    required
+                    minlength="8"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    class="auth-input pr-16"
+                    placeholder="Repeat your password"
+                  />
+                  <button
+                    type="button"
+                    data-toggle-password="confirmPassword"
+                    class="password-toggle-btn"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    Show
+                  </button>
+                </div>
+              </div>
+
+              <p
+                id="errorMsg"
+                role="alert"
+                aria-live="polite"
+                class="auth-error hidden"
+              ></p>
+
+              <div class="pt-1.5">
+                <button
+                  id="registerSubmitBtn"
+                  type="submit"
+                  class="btn-submit"
+                >
+                  Create account
                 </button>
               </div>
-            </div>
+            </form>
 
-            <p
-              id="errorMsg"
-              role="alert"
-              aria-live="polite"
-              class="auth-error hidden"
-            ></p>
-
-            <div class="pt-1">
-              <button
-                id="registerSubmitBtn"
-                type="submit"
-                class="btn-submit"
+            <p class="mt-6 text-center text-sm text-slate-600">
+              Already have an account?
+              <a
+                href="/login.html"
+                class="auth-link font-semibold text-blue-700 hover:underline ml-1"
               >
-                Create account
-              </button>
-            </div>
-          </form>
-
-          <p class="mt-7 text-center text-sm text-slate-600 dark:text-slate-400">
-            Already have an account?
-            <a
-              href="/login.html"
-              class="auth-link font-semibold text-blue-700 dark:text-blue-400 hover:underline ml-1"
-            >
-              Sign in
-            </a>
-          </p>
+                Sign in
+              </a>
+            </p>
+          </div>
         </div>
 
-        <footer class="max-w-[420px] w-full mx-auto pt-8 text-xs text-slate-400 dark:text-slate-500 lg:hidden">
+        <footer class="max-w-[420px] w-full mx-auto pt-6 text-xs text-slate-500 lg:hidden text-center">
           Messages auto-expire after 15 days.
         </footer>
       </main>
     </div>
 
     <script type="module" src="/js/password-toggle.js"></script>
+    <script type="module" src="/js/auth-depth.js"></script>
     <!-- FIREBASE REGISTER -->
     <script type="module" src="/js/register.js"></script>
   </body>

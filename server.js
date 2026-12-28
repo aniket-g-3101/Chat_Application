@@ -71,6 +71,19 @@ function parseWebAppConfigEnv() {
   }
 }
 
+// Public Firebase Web App config (not a private secret; real access control is
+// enforced by firestore.rules, Firebase Auth, and GCP API key referrer limits).
+// Always overridden when FIREBASE_* or FIREBASE_WEBAPP_CONFIG env vars are set.
+const DEFAULT_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC_T5aky89iZFdZXOQhLCtXVutXmMO7v7c",
+  authDomain: "chattrexx.firebaseapp.com",
+  projectId: "chattrexx",
+  storageBucket: "chattrexx.firebasestorage.app",
+  messagingSenderId: "23495067369",
+  appId: "1:23495067369:web:8140a94606b45c81d6d278",
+  measurementId: "G-5MDKSQECGN",
+};
+
 const requiredFirebaseVars = [
   ["FIREBASE_API_KEY", "apiKey"],
   ["FIREBASE_AUTH_DOMAIN", "authDomain"],
@@ -82,31 +95,28 @@ const requiredFirebaseVars = [
 
 function getFirebaseConfigState() {
   const fallback = parseWebAppConfigEnv() || {};
-  const missing = [];
   const config = {};
 
   for (const [envKey, configKey] of requiredFirebaseVars) {
-    let val = readEnv(envKey) || String(fallback[configKey] ?? "").trim();
+    let val =
+      readEnv(envKey) ||
+      String(fallback[configKey] ?? "").trim() ||
+      DEFAULT_FIREBASE_CONFIG[configKey];
     if (configKey === "authDomain" && val) {
       val = normalizeAuthDomain(val);
     }
-    if (!val) {
-      missing.push(envKey);
-    } else {
-      config[configKey] = val;
-    }
+    config[configKey] = val;
   }
 
   const measurementId =
     readEnv("FIREBASE_MEASUREMENT_ID") ||
-    String(fallback.measurementId ?? "").trim();
+    String(fallback.measurementId ?? "").trim() ||
+    DEFAULT_FIREBASE_CONFIG.measurementId;
   if (measurementId) {
     config.measurementId = measurementId;
   }
 
-  return missing.length > 0
-    ? { config: null, missing }
-    : { config, missing: [] };
+  return { config, missing: [] };
 }
 
 const initialConfigState = getFirebaseConfigState();
@@ -126,6 +136,7 @@ app.use(
           "https://cdn.tailwindcss.com",
           "https://apis.google.com",
         ],
+        scriptSrcAttr: ["'none'"],
         styleSrc: [
           "'self'",
           "'unsafe-inline'",
@@ -138,6 +149,9 @@ app.use(
           "https://www.gstatic.com",
           "https://lh3.googleusercontent.com",
         ],
+        mediaSrc: ["'none'"],
+        manifestSrc: ["'self'"],
+        workerSrc: ["'self'"],
         connectSrc: [
           "'self'",
           "https://*.googleapis.com",
@@ -164,6 +178,9 @@ app.use(
     // Allow Google OAuth signInWithPopup while protecting opener context
     crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
     crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: "same-origin" },
+    dnsPrefetchControl: { allow: false },
+    permittedCrossDomainPolicies: { permittedPolicies: "none" },
     frameguard: { action: "deny" },
     referrerPolicy: { policy: "strict-origin-when-cross-origin" },
     hsts: isProd
@@ -172,17 +189,20 @@ app.use(
   })
 );
 
-// Restrict browser hardware/powerful APIs
+// Restrict browser hardware/powerful APIs & block unexpected HTTP methods
 app.use((req, res, next) => {
   res.setHeader(
     "Permissions-Policy",
-    "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    "camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=()"
   );
-  next();
-});
 
-// Parse JSON safely with tight body limit
-app.use(express.json({ limit: "16kb" }));
+  if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS") {
+    res.setHeader("Allow", "GET, HEAD, OPTIONS");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  return next();
+});
 
 // General rate limiter against brute-force / DoS floods
 const generalLimiter = rateLimit({
@@ -210,6 +230,17 @@ app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
 
+function isSameHost(urlString, host) {
+  const parsed = new URL(urlString);
+  const defaultPort = parsed.protocol === "https:" ? ":443" : ":80";
+  const normalizedHost = host.endsWith(defaultPort)
+    ? host.slice(0, -defaultPort.length)
+    : host;
+  return parsed.host === host || parsed.host === normalizedHost;
+}
+
+const VALID_HOST_PATTERN = /^[a-zA-Z0-9._-]+(:\d{1,5})?$/;
+
 // Serve Firebase web configuration dynamically from environment variables
 app.get("/api/firebase-config", configLimiter, (req, res) => {
   const secFetchSite = req.get("sec-fetch-site");
@@ -217,21 +248,31 @@ app.get("/api/firebase-config", configLimiter, (req, res) => {
     return res.status(403).json({ error: "Forbidden origin" });
   }
 
-  const origin = req.get("origin");
   const forwardedHost = req.get("x-forwarded-host")?.split(",")[0]?.trim();
   const host = forwardedHost || req.get("host");
+  if (host && !VALID_HOST_PATTERN.test(host)) {
+    return res.status(400).json({ error: "Invalid host header" });
+  }
+
+  const origin = req.get("origin");
   if (origin && host) {
     try {
-      const originUrl = new URL(origin);
-      const defaultPort = originUrl.protocol === "https:" ? ":443" : ":80";
-      const normalizedHost = host.endsWith(defaultPort)
-        ? host.slice(0, -defaultPort.length)
-        : host;
-      if (originUrl.host !== host && originUrl.host !== normalizedHost) {
+      if (!isSameHost(origin, host)) {
         return res.status(403).json({ error: "Forbidden origin" });
       }
     } catch {
       return res.status(403).json({ error: "Invalid origin" });
+    }
+  } else {
+    const referer = req.get("referer");
+    if (referer && host) {
+      try {
+        if (!isSameHost(referer, host)) {
+          return res.status(403).json({ error: "Forbidden referer" });
+        }
+      } catch {
+        return res.status(403).json({ error: "Invalid referer" });
+      }
     }
   }
 
@@ -260,12 +301,15 @@ app.use("/api", (req, res) => {
   res.status(404).json({ error: "Endpoint not found" });
 });
 
-// Block hidden dotfile/dotdir probing (including URL-encoded variants like /%2eenv)
+// Block hidden dotfile/dotdir probing, null bytes, control chars, and backslashes
 app.use((req, res, next) => {
   let decodedPath = req.path;
   try {
     decodedPath = decodeURIComponent(req.path);
   } catch {
+    return res.status(400).send("Bad request");
+  }
+  if (/[\u0000-\u001F\u007F\\]/.test(decodedPath)) {
     return res.status(400).send("Bad request");
   }
   const segments = decodedPath.split("/").filter(Boolean);

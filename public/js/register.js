@@ -24,6 +24,7 @@ const submitBtn = document.getElementById("registerSubmitBtn");
 const errorMsg = document.getElementById("errorMsg");
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_ .-]{3,30}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 let isRegistering = false;
 
 function showError(message) {
@@ -40,7 +41,7 @@ function validateInputs(username, email, password, confirm) {
   if (!USERNAME_PATTERN.test(username)) {
     return "Username must be 3-30 characters and contain only letters, numbers, spaces, dots, underscores, or hyphens.";
   }
-  if (!email || email.length > 254) {
+  if (!email || email.length > 254 || !EMAIL_PATTERN.test(email)) {
     return "Please enter a valid email address.";
   }
   if (password.length < 8 || password.length > 128) {

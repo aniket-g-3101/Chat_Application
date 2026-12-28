@@ -63,12 +63,16 @@ function showGoogleLoading(loading) {
 
 async function saveUser(db, user) {
   try {
+    const safePhotoURL =
+      typeof user.photoURL === "string" && user.photoURL.startsWith("https://")
+        ? user.photoURL.slice(0, 2048)
+        : "";
     await setDoc(
       doc(db, "users", user.uid),
       {
         username: (user.displayName || user.email || "User").slice(0, 50),
         email: user.email || "",
-        photoURL: user.photoURL || "",
+        photoURL: safePhotoURL,
         provider: "google",
         lastLogin: serverTimestamp(),
       },

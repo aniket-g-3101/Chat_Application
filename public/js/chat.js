@@ -35,9 +35,13 @@ let isInitialLoad = true;
 let isSending = false;
 let lastSentAt = 0;
 let unsubscribeMessages = null;
+const renderedMessageIds = new Set();
 
 function stripControlChars(value) {
-  return String(value ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+  return String(value ?? "").replace(
+    /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g,
+    ""
+  );
 }
 
 function isUserAtBottom() {
@@ -67,9 +71,7 @@ function renderMessage(data) {
       })
     : "";
 
-  const isSelf = data.uid
-    ? data.uid === currentUser.uid
-    : username === (currentUser.displayName || currentUser.email);
+  const isSelf = Boolean(data.uid && data.uid === currentUser.uid);
 
   const wrapper = document.createElement("div");
   wrapper.className = `message ${isSelf ? "text-right" : "text-left"}`;
@@ -108,7 +110,8 @@ function listenForMessages(db) {
     q,
     (snapshot) => {
       snapshot.docChanges().forEach((change) => {
-        if (change.type === "added") {
+        if (change.type === "added" && !renderedMessageIds.has(change.doc.id)) {
+          renderedMessageIds.add(change.doc.id);
           renderMessage(change.doc.data());
         }
       });
@@ -181,6 +184,8 @@ async function init() {
           unsubscribeMessages();
           unsubscribeMessages = null;
         }
+        renderedMessageIds.clear();
+        messagesDiv.textContent = "";
         window.location.replace("/login.html");
         return;
       }
@@ -209,6 +214,7 @@ async function init() {
           unsubscribeMessages();
           unsubscribeMessages = null;
         }
+        renderedMessageIds.clear();
         await signOut(auth);
         window.location.replace("/login.html");
       } catch (error) {

@@ -17,113 +17,119 @@
 
   <body>
     <div class="auth-shell">
-      <!-- Architectural product showcase (desktop) -->
+      <!-- Architectural 3D Stage (desktop) -->
       <aside
-        class="showcase-pane hidden lg:flex flex-col justify-between p-12 xl:p-16"
+        class="stage-pane hidden lg:flex flex-col justify-between p-12 xl:p-16"
+        data-tilt-stage
         aria-label="Chattrexx product preview"
       >
-        <div class="showcase-grid-lines"></div>
+        <div class="stage-horizon-grid" aria-hidden="true"></div>
+        <div class="stage-top-sheen" aria-hidden="true"></div>
 
+        <!-- 3D spinning prism brand mark -->
         <div class="relative z-10 flex items-center gap-3">
-          <span
-            class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 dark:bg-blue-600 shadow-sm"
-            aria-hidden="true"
-          >
-            <svg
-              class="w-5 h-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path d="M12 3L3 7.5L12 12L21 7.5L12 3Z" fill="#93C5FD" />
-              <path
-                d="M3 16.5L12 21L21 16.5V11.5L12 16L3 11.5V16.5Z"
-                fill="#3B82F6"
-              />
-            </svg>
-          </span>
-          <span class="font-display text-lg font-semibold text-slate-900 dark:text-white">
+          <div class="prism-scene" aria-hidden="true">
+            <div class="prism-cube">
+              <div class="prism-face front"></div>
+              <div class="prism-face back"></div>
+              <div class="prism-face right"></div>
+              <div class="prism-face left"></div>
+              <div class="prism-face top"></div>
+              <div class="prism-face bottom"></div>
+            </div>
+          </div>
+          <span class="font-display text-xl font-semibold text-white">
             Chattrexx
           </span>
         </div>
 
-        <div class="relative z-10 my-auto py-10 max-w-lg">
+        <div class="relative z-10 my-auto py-8 max-w-lg stage-enter">
           <h2
-            class="font-display text-3xl xl:text-4xl font-semibold leading-tight text-slate-900 dark:text-white mb-4"
+            class="font-display text-3xl xl:text-[2.6rem] font-semibold leading-[1.1] text-white mb-4"
           >
             Messages that land the moment you press send.
           </h2>
-          <p class="text-base leading-relaxed text-slate-600 dark:text-slate-300 max-w-[42ch] mb-8">
-            Sign in to jump straight into the live room with your Google account or email.
+          <p class="text-base leading-relaxed text-slate-300 max-w-[40ch] mb-10">
+            Jump straight into the live room with your email or Google account across desktop and mobile.
           </p>
 
-          <!-- Live room preview matching chat.html bubble styling -->
-          <div class="preview-frame p-5 space-y-4">
-            <div
-              class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-700"
-            >
-              <div class="flex items-center gap-2.5">
-                <span class="h-2.5 w-2.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                  General room
-                </span>
-              </div>
-              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Real-time sync
-              </span>
-            </div>
+          <!-- Interactive 3D depth monolith -->
+          <div class="tilt-stage">
+            <div class="tilt-surface" data-tilt-surface>
+              <div class="slab-backplate" aria-hidden="true"></div>
 
-            <div class="space-y-3 text-sm">
-              <div class="anim-bubble-1 flex flex-col items-start">
-                <span class="text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">
-                  Rohan, 10:41
-                </span>
-                <div
-                  class="px-3.5 py-2.5 rounded-2xl rounded-tl-md bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 max-w-[85%]"
-                >
-                  Pushed the updated room layout. Ready when you are.
+              <div class="slab-card p-6 space-y-4">
+                <div class="slab-specular" aria-hidden="true"></div>
+
+                <div class="relay-chip">
+                  <span class="relay-dot" aria-hidden="true"></span>
+                  Live sync
                 </div>
-              </div>
 
-              <div class="anim-bubble-2 flex flex-col items-end">
-                <span class="text-xs text-slate-500 dark:text-slate-400 mb-1 mr-1">
-                  You, 10:42
-                </span>
                 <div
-                  class="px-3.5 py-2.5 rounded-2xl rounded-tr-md bg-blue-700 text-white max-w-[85%] shadow-sm"
+                  class="flex items-center justify-between pb-3 border-b border-slate-700/70"
                 >
-                  Joining from my phone now, looks clean on mobile too.
+                  <span class="text-sm font-semibold text-slate-100">
+                    General room
+                  </span>
+                  <span class="text-xs text-slate-400">
+                    15-day retention
+                  </span>
                 </div>
-              </div>
 
-              <div class="anim-bubble-3 flex flex-col items-start">
-                <span class="text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">
-                  Maya, 10:42
-                </span>
-                <div
-                  class="px-3.5 py-2.5 rounded-2xl rounded-tl-md bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 max-w-[85%]"
-                >
-                  Both messages appeared instantly here.
+                <div class="space-y-4 text-sm pt-1">
+                  <div class="depth-bubble depth-layer-1 depth-float-a flex flex-col items-start">
+                    <span class="text-xs text-slate-400 mb-1 ml-1">
+                      Rohan, 10:41
+                    </span>
+                    <div
+                      class="bubble-incoming px-4 py-2.5 rounded-2xl rounded-tl-md max-w-[85%]"
+                    >
+                      Pushed the updated room build. Ready when you are.
+                    </div>
+                  </div>
+
+                  <div class="depth-bubble depth-layer-2 depth-float-b flex flex-col items-end">
+                    <span class="text-xs text-slate-400 mb-1 mr-1">
+                      You, 10:42
+                    </span>
+                    <div
+                      class="bubble-outgoing px-4 py-2.5 rounded-2xl rounded-tr-md max-w-[85%]"
+                    >
+                      Signing in from my phone now, synced instantly.
+                    </div>
+                  </div>
+
+                  <div class="depth-bubble depth-layer-3 depth-float-c flex flex-col items-start">
+                    <span class="text-xs text-slate-400 mb-1 ml-1">
+                      Maya, 10:42
+                    </span>
+                    <div
+                      class="bubble-incoming px-4 py-2.5 rounded-2xl rounded-tl-md max-w-[85%]"
+                    >
+                      Confirmed here on desktop too.
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <p class="relative z-10 text-xs text-slate-500 dark:text-slate-400">
-          Powered by Firebase Authentication and Firestore. Messages auto-expire after 15 days.
+        <p class="relative z-10 text-xs text-slate-400">
+          Secured with Firebase Authentication, Firestore security rules, and strict CSP headers.
         </p>
       </aside>
 
-      <!-- Focused authentication workspace -->
+      <!-- Focused Tactile Form Workspace -->
       <main
-        class="flex flex-col justify-between px-5 py-8 sm:px-10 sm:py-12 lg:px-14"
+        class="workspace-pane flex flex-col justify-between px-5 py-8 sm:px-10 sm:py-12 lg:px-14"
       >
         <!-- Mobile & tablet brand header -->
         <header class="flex lg:hidden items-center max-w-[420px] w-full mx-auto mb-6">
           <div class="flex items-center gap-2.5">
             <span
-              class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 dark:bg-blue-600"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 shadow-md"
               aria-hidden="true"
             >
               <svg
@@ -139,133 +145,134 @@
                 />
               </svg>
             </span>
-            <span class="font-display text-base font-semibold text-slate-900 dark:text-white">
+            <span class="font-display text-base font-semibold text-slate-900">
               Chattrexx
             </span>
           </div>
         </header>
 
-        <div class="my-auto w-full max-w-[420px] mx-auto anim-rise">
-          <div class="mb-7">
-            <h1
-              class="font-display text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white mb-2"
-            >
-              Sign in to Chattrexx
-            </h1>
-            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-              Enter your account details or continue with Google.
-            </p>
-          </div>
-
-          <!-- EMAIL LOGIN -->
-          <form id="loginForm" class="space-y-4">
-            <div class="space-y-1.5">
-              <label
-                for="email"
-                class="block text-sm font-medium text-slate-700 dark:text-slate-200"
+        <div class="my-auto w-full max-w-[420px] mx-auto">
+          <div class="form-card-3d p-6 sm:p-8">
+            <div class="mb-7">
+              <h1
+                class="font-display text-2xl sm:text-3xl font-semibold text-slate-900 mb-2"
               >
-                Email address
-              </label>
-              <input
-                id="email"
-                type="email"
-                required
-                maxlength="254"
-                autocomplete="email"
-                class="auth-input"
-                placeholder="you@example.com"
-              />
+                Sign in to Chattrexx
+              </h1>
+              <p class="text-sm sm:text-base text-slate-600">
+                Sign in with email or your Google account.
+              </p>
             </div>
 
-            <div class="space-y-1.5">
-              <label
-                for="password"
-                class="block text-sm font-medium text-slate-700 dark:text-slate-200"
-              >
-                Password
-              </label>
-              <div class="relative">
-                <input
-                  id="password"
-                  type="password"
-                  required
-                  maxlength="128"
-                  autocomplete="current-password"
-                  class="auth-input pr-16"
-                  placeholder="Enter your password"
-                />
-                <button
-                  type="button"
-                  data-toggle-password="password"
-                  class="password-toggle-btn"
-                  aria-label="Show password"
-                  aria-pressed="false"
+            <!-- EMAIL LOGIN -->
+            <form id="loginForm" class="space-y-4">
+              <div class="space-y-1.5">
+                <label
+                  for="email"
+                  class="block text-sm font-medium text-slate-700"
                 >
-                  Show
+                  Email address
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  required
+                  maxlength="254"
+                  autocomplete="email"
+                  class="auth-input"
+                  placeholder="you@example.com"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <label
+                  for="password"
+                  class="block text-sm font-medium text-slate-700"
+                >
+                  Password
+                </label>
+                <div class="relative">
+                  <input
+                    id="password"
+                    type="password"
+                    required
+                    maxlength="128"
+                    autocomplete="current-password"
+                    class="auth-input pr-16"
+                    placeholder="Enter your password"
+                  />
+                  <button
+                    type="button"
+                    data-toggle-password="password"
+                    class="password-toggle-btn"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    Show
+                  </button>
+                </div>
+              </div>
+
+              <p
+                id="errorMsg"
+                role="alert"
+                aria-live="polite"
+                class="auth-error hidden"
+              ></p>
+
+              <div class="pt-1.5">
+                <button
+                  id="loginSubmitBtn"
+                  type="submit"
+                  class="btn-submit"
+                >
+                  Sign in
                 </button>
               </div>
+            </form>
+
+            <div class="my-6 flex items-center gap-3">
+              <div class="flex-1 border-t border-slate-200"></div>
+              <span class="text-xs font-medium text-slate-500">or</span>
+              <div class="flex-1 border-t border-slate-200"></div>
             </div>
 
-            <p
-              id="errorMsg"
-              role="alert"
-              aria-live="polite"
-              class="auth-error hidden"
-            ></p>
-
-            <div class="pt-1">
-              <button
-                id="loginSubmitBtn"
-                type="submit"
-                class="btn-submit"
-              >
-                Sign in
-              </button>
-            </div>
-          </form>
-
-          <div class="my-6 flex items-center gap-3">
-            <div class="flex-1 border-t border-slate-200 dark:border-slate-700"></div>
-            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
-              or
-            </span>
-            <div class="flex-1 border-t border-slate-200 dark:border-slate-700"></div>
-          </div>
-
-          <!-- GOOGLE LOGIN -->
-          <button
-            id="googleLoginBtn"
-            type="button"
-            class="btn-oauth"
-          >
-            <img
-              id="googleIcon"
-              src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-              alt="Google"
-              referrerpolicy="no-referrer"
-              class="w-5 h-5 flex-shrink-0"
-            />
-            <span id="googleBtnText">Continue with Google</span>
-          </button>
-
-          <p class="mt-7 text-center text-sm text-slate-600 dark:text-slate-400">
-            Don't have an account?
-            <a
-              href="/register.html"
-              class="auth-link font-semibold text-blue-700 dark:text-blue-400 hover:underline ml-1"
+            <!-- GOOGLE LOGIN -->
+            <button
+              id="googleLoginBtn"
+              type="button"
+              class="btn-oauth"
             >
-              Sign up
-            </a>
-          </p>
+              <img
+                id="googleIcon"
+                src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                alt="Google"
+                referrerpolicy="no-referrer"
+                class="w-5 h-5 flex-shrink-0"
+              />
+              <span id="googleBtnText">Continue with Google</span>
+            </button>
+
+            <p class="mt-7 text-center text-sm text-slate-600">
+              Don't have an account?
+              <a
+                href="/register.html"
+                class="auth-link font-semibold text-blue-700 hover:underline ml-1"
+              >
+                Sign up
+              </a>
+            </p>
+          </div>
         </div>
 
-        <footer class="max-w-[420px] w-full mx-auto pt-8 text-xs text-slate-400 dark:text-slate-500 lg:hidden">
+        <footer class="max-w-[420px] w-full mx-auto pt-6 text-xs text-slate-500 lg:hidden text-center">
           Messages auto-expire after 15 days.
         </footer>
       </main>
     </div>
 
     <script type="module" src="/js/password-toggle.js"></script>
+    <script type="module" src="/js/auth-depth.js"></script>
     <!-- FIREBASE AUTH -->
     <script type="module" src="/js/login.js"></script>
   </body>

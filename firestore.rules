@@ -23,6 +23,7 @@ service cloud.firestore {
       && data.username is string
       && data.username.size() >= 1
       && data.username.size() <= 50
+      && data.username.matches('.*\\S.*')
       && (!('email' in data) || data.email == '' || data.email == request.auth.token.email)
       && (!('photoURL' in data) || (
         data.photoURL is string
@@ -49,7 +50,7 @@ service cloud.firestore {
     // Chat messages: authenticated read (bounded query), strict schema + anti-spoofing + immutable
     match /messages/{messageId} {
       allow get: if isSignedIn();
-      allow list: if isSignedIn() && request.query.limit <= 100;
+      allow list: if isSignedIn() && request.query.limit > 0 && request.query.limit <= 100;
       allow create: if isSignedIn()
         && request.resource.data.keys().hasOnly([
           'text',
@@ -62,12 +63,18 @@ service cloud.firestore {
         && request.resource.data.text is string
         && request.resource.data.text.size() >= 1
         && request.resource.data.text.size() <= 1000
+        && request.resource.data.text.matches('.*\\S.*')
         && request.resource.data.username is string
         && request.resource.data.username.size() >= 1
         && request.resource.data.username.size() <= 60
-        && (!('name' in request.auth.token)
-          || request.resource.data.username == request.auth.token.name
-          || request.resource.data.username == request.auth.token.email)
+        && (
+          ('name' in request.auth.token
+            && (request.resource.data.username == request.auth.token.name
+              || request.resource.data.username == request.auth.token.email))
+          || (!('name' in request.auth.token)
+            && (request.resource.data.username == request.auth.token.email
+              || request.resource.data.username == 'User'))
+        )
         && request.resource.data.timestamp == request.time
         && request.resource.data.expireAt is timestamp
         && request.resource.data.expireAt > request.time
