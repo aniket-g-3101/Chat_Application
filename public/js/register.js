@@ -11,6 +11,7 @@ import {
 import {
   getFirebaseServices,
   waitForAuthReady,
+  formatInitError,
   mapAuthError,
 } from "/js/firebase-init.js";
 
@@ -97,8 +98,8 @@ form.addEventListener("submit", async (e) => {
     isRegistering = false;
     submitBtn.disabled = false;
     showError(
-      err?.message?.startsWith("Config request failed")
-        ? `Unable to initialize registration (${err.message}). Please check your connection and try again.`
+      err?.name === "ConfigRequestError"
+        ? formatInitError(err, "registration")
         : mapAuthError(err)
     );
   }
@@ -117,9 +118,7 @@ async function init() {
   } catch (err) {
     const detail = err?.code || err?.message || "unknown";
     console.error("Registration initialization failed:", detail);
-    showError(
-      `Unable to initialize registration (${detail}). Please check your connection and try again.`
-    );
+    showError(formatInitError(err, "registration"));
   }
 }
 

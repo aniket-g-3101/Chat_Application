@@ -4,6 +4,54 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.5/firebas
 
 let servicesPromise = null;
 
+class ConfigRequestError extends Error {
+  constructor(status, serverError, serverCode) {
+    super(`Config request failed (${status})`);
+    this.name = "ConfigRequestError";
+    this.status = status;
+    this.serverError = serverError || "";
+    this.serverCode = serverCode || "";
+  }
+}
+
+async function fetchFirebaseConfig() {
+  const maxAttempts = 2;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const response = await fetch("/api/firebase-config", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    });
+
+    if (response.ok) {
+      return response.json();
+    }
+
+    let body = null;
+    try {
+      body = await response.json();
+    } catch {
+      body = null;
+    }
+
+    const isDeterministicMissingConfig =
+      response.status === 503 && body?.code === "MISSING_FIREBASE_CONFIG";
+    const isTransientGatewayError =
+      (response.status === 502 ||
+        response.status === 503 ||
+        response.status === 504) &&
+      !isDeterministicMissingConfig;
+
+    if (isTransientGatewayError && attempt < maxAttempts) {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      continue;
+    }
+
+    throw new ConfigRequestError(response.status, body?.error, body?.code);
+  }
+}
+
 /**
  * Fetches Firebase configuration from the server at runtime and initializes
  * Firebase App, Auth, and Firestore once.
@@ -12,18 +60,7 @@ export function getFirebaseServices() {
   if (!servicesPromise) {
     servicesPromise = (async () => {
       try {
-        const response = await fetch("/api/firebase-config", {
-          method: "GET",
-          credentials: "same-origin",
-          cache: "no-store",
-          headers: { Accept: "application/json" },
-        });
-
-        if (!response.ok) {
-          throw new Error(`Config request failed (${response.status})`);
-        }
-
-        const firebaseConfig = await response.json();
+        const firebaseConfig = await fetchFirebaseConfig();
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         await waitForAuthReady(auth);
@@ -37,6 +74,24 @@ export function getFirebaseServices() {
     })();
   }
   return servicesPromise;
+}
+
+/**
+ * Formats initialization / config fetch errors without blaming client network on server 503s.
+ */
+export function formatInitError(err, action = "authentication") {
+  if (err?.name === "ConfigRequestError") {
+    if (err.serverCode === "MISSING_FIREBASE_CONFIG") {
+      return `Unable to initialize ${action}: server Firebase configuration is missing (503). Set the FIREBASE_* environment variables on the server and restart/redeploy.`;
+    }
+    if (err.status === 403) {
+      return `Unable to initialize ${action}: request origin was rejected (403).`;
+    }
+    return `Unable to initialize ${action} (Config request failed (${err.status})). Please check your connection and try again.`;
+  }
+
+  const detail = err?.code || err?.message || "unknown";
+  return `Unable to initialize ${action} (${detail}). Please check your connection and try again.`;
 }
 
 /**

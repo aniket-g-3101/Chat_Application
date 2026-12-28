@@ -1,5 +1,22 @@
+const fs = require("fs");
 const path = require("path");
-require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
+const dotenv = require("dotenv");
+
+const envPath = path.join(__dirname, ".env");
+dotenv.config({ path: envPath, quiet: true });
+if (fs.existsSync(envPath)) {
+  try {
+    const parsedEnv = dotenv.parse(fs.readFileSync(envPath));
+    for (const [key, value] of Object.entries(parsedEnv)) {
+      if (!process.env[key]?.trim() && value?.trim()) {
+        process.env[key] = value;
+      }
+    }
+  } catch {
+    // Ignore unreadable .env and rely on process.env
+  }
+}
+
 const express = require("express");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
@@ -19,41 +36,75 @@ if (process.env.TRUST_PROXY) {
   );
 }
 
-const requiredFirebaseVars = [
-  "FIREBASE_API_KEY",
-  "FIREBASE_AUTH_DOMAIN",
-  "FIREBASE_PROJECT_ID",
-  "FIREBASE_STORAGE_BUCKET",
-  "FIREBASE_MESSAGING_SENDER_ID",
-  "FIREBASE_APP_ID",
-];
-
-function getFirebaseConfig() {
-  const missing = requiredFirebaseVars.filter(
-    (key) => !process.env[key]?.trim()
-  );
-  if (missing.length > 0) {
-    return null;
+function readEnv(key) {
+  const raw = process.env[key];
+  if (!raw) return "";
+  const trimmed = raw.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
   }
-
-  const config = {
-    apiKey: process.env.FIREBASE_API_KEY.trim(),
-    authDomain: process.env.FIREBASE_AUTH_DOMAIN.trim(),
-    projectId: process.env.FIREBASE_PROJECT_ID.trim(),
-    storageBucket: process.env.FIREBASE_STORAGE_BUCKET.trim(),
-    messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID.trim(),
-    appId: process.env.FIREBASE_APP_ID.trim(),
-  };
-
-  if (process.env.FIREBASE_MEASUREMENT_ID?.trim()) {
-    config.measurementId = process.env.FIREBASE_MEASUREMENT_ID.trim();
-  }
-
-  return config;
+  return trimmed;
 }
 
-const authDomainOrigin = process.env.FIREBASE_AUTH_DOMAIN
-  ? `https://${process.env.FIREBASE_AUTH_DOMAIN}`
+function normalizeAuthDomain(value) {
+  return value.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+}
+
+function parseWebAppConfigEnv() {
+  const raw = readEnv("FIREBASE_WEBAPP_CONFIG") || readEnv("FIREBASE_CONFIG");
+  if (!raw || !raw.startsWith("{")) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+const requiredFirebaseVars = [
+  ["FIREBASE_API_KEY", "apiKey"],
+  ["FIREBASE_AUTH_DOMAIN", "authDomain"],
+  ["FIREBASE_PROJECT_ID", "projectId"],
+  ["FIREBASE_STORAGE_BUCKET", "storageBucket"],
+  ["FIREBASE_MESSAGING_SENDER_ID", "messagingSenderId"],
+  ["FIREBASE_APP_ID", "appId"],
+];
+
+function getFirebaseConfigState() {
+  const fallback = parseWebAppConfigEnv() || {};
+  const missing = [];
+  const config = {};
+
+  for (const [envKey, configKey] of requiredFirebaseVars) {
+    let val = readEnv(envKey) || String(fallback[configKey] ?? "").trim();
+    if (configKey === "authDomain" && val) {
+      val = normalizeAuthDomain(val);
+    }
+    if (!val) {
+      missing.push(envKey);
+    } else {
+      config[configKey] = val;
+    }
+  }
+
+  const measurementId =
+    readEnv("FIREBASE_MEASUREMENT_ID") ||
+    String(fallback.measurementId ?? "").trim();
+  if (measurementId) {
+    config.measurementId = measurementId;
+  }
+
+  return missing.length > 0
+    ? { config: null, missing }
+    : { config, missing: [] };
+}
+
+const initialConfigState = getFirebaseConfigState();
+const authDomainOrigin = initialConfigState.config?.authDomain
+  ? `https://${initialConfigState.config.authDomain}`
   : "https://*.firebaseapp.com";
 
 // Security headers & strict Content Security Policy
@@ -177,11 +228,15 @@ app.get("/api/firebase-config", configLimiter, (req, res) => {
     }
   }
 
-  const config = getFirebaseConfig();
+  const { config, missing } = getFirebaseConfigState();
   if (!config) {
-    return res
-      .status(503)
-      .json({ error: "Application configuration is incomplete." });
+    console.warn(
+      `⚠️  /api/firebase-config 503: missing env vars [${missing.join(", ")}]`
+    );
+    return res.status(503).json({
+      error: "Server is missing required Firebase environment variables.",
+      code: "MISSING_FIREBASE_CONFIG",
+    });
   }
 
   res.setHeader(
@@ -248,9 +303,10 @@ app.use((err, req, res, next) => {
 
 const PORT = Number(process.env.PORT) || 3000;
 app.listen(PORT, () => {
-  if (!getFirebaseConfig()) {
+  const { config, missing } = getFirebaseConfigState();
+  if (!config) {
     console.warn(
-      "⚠️  Warning: One or more FIREBASE_* environment variables are missing in .env"
+      `⚠️  Warning: Missing Firebase environment variables: ${missing.join(", ")}`
     );
   }
   console.log(`🔒 Secure server running at http://localhost:${PORT}`);

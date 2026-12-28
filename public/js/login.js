@@ -14,6 +14,7 @@ import {
 import {
   getFirebaseServices,
   waitForAuthReady,
+  formatInitError,
   mapAuthError,
 } from "/js/firebase-init.js";
 
@@ -86,8 +87,8 @@ async function ensureServices() {
 }
 
 function formatError(err) {
-  if (err?.message?.startsWith("Config request failed")) {
-    return `Unable to initialize authentication (${err.message}). Please check your connection and try again.`;
+  if (err?.name === "ConfigRequestError") {
+    return formatInitError(err, "authentication");
   }
   return mapAuthError(err);
 }
@@ -181,9 +182,7 @@ async function init() {
   } catch (err) {
     const detail = err?.code || err?.message || "unknown";
     console.error("Authentication initialization failed:", detail);
-    showError(
-      `Unable to initialize authentication (${detail}). Please check your connection and try again.`
-    );
+    showError(formatInitError(err, "authentication"));
   }
 }
 
