@@ -191,7 +191,9 @@ async function init() {
       }
 
       currentUser = user;
-      welcome.textContent = user.displayName || user.email || "";
+      welcome.textContent = stripControlChars(
+        user.displayName || user.email || ""
+      ).slice(0, 60);
       appContainer.classList.remove("hidden");
       listenForMessages(db);
     });

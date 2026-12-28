@@ -71,19 +71,6 @@ function parseWebAppConfigEnv() {
   }
 }
 
-// Public Firebase Web App config (not a private secret; real access control is
-// enforced by firestore.rules, Firebase Auth, and GCP API key referrer limits).
-// Always overridden when FIREBASE_* or FIREBASE_WEBAPP_CONFIG env vars are set.
-const DEFAULT_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyC_T5aky89iZFdZXOQhLCtXVutXmMO7v7c",
-  authDomain: "chattrexx.firebaseapp.com",
-  projectId: "chattrexx",
-  storageBucket: "chattrexx.firebasestorage.app",
-  messagingSenderId: "23495067369",
-  appId: "1:23495067369:web:8140a94606b45c81d6d278",
-  measurementId: "G-5MDKSQECGN",
-};
-
 const requiredFirebaseVars = [
   ["FIREBASE_API_KEY", "apiKey"],
   ["FIREBASE_AUTH_DOMAIN", "authDomain"],
@@ -95,28 +82,31 @@ const requiredFirebaseVars = [
 
 function getFirebaseConfigState() {
   const fallback = parseWebAppConfigEnv() || {};
+  const missing = [];
   const config = {};
 
   for (const [envKey, configKey] of requiredFirebaseVars) {
-    let val =
-      readEnv(envKey) ||
-      String(fallback[configKey] ?? "").trim() ||
-      DEFAULT_FIREBASE_CONFIG[configKey];
+    let val = readEnv(envKey) || String(fallback[configKey] ?? "").trim();
     if (configKey === "authDomain" && val) {
       val = normalizeAuthDomain(val);
     }
-    config[configKey] = val;
+    if (!val) {
+      missing.push(envKey);
+    } else {
+      config[configKey] = val;
+    }
   }
 
   const measurementId =
     readEnv("FIREBASE_MEASUREMENT_ID") ||
-    String(fallback.measurementId ?? "").trim() ||
-    DEFAULT_FIREBASE_CONFIG.measurementId;
+    String(fallback.measurementId ?? "").trim();
   if (measurementId) {
     config.measurementId = measurementId;
   }
 
-  return { config, missing: [] };
+  return missing.length > 0
+    ? { config: null, missing }
+    : { config, missing: [] };
 }
 
 const initialConfigState = getFirebaseConfigState();
@@ -232,6 +222,9 @@ app.get("/health", (req, res) => {
 
 function isSameHost(urlString, host) {
   const parsed = new URL(urlString);
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    return false;
+  }
   const defaultPort = parsed.protocol === "https:" ? ":443" : ":80";
   const normalizedHost = host.endsWith(defaultPort)
     ? host.slice(0, -defaultPort.length)
@@ -239,7 +232,7 @@ function isSameHost(urlString, host) {
   return parsed.host === host || parsed.host === normalizedHost;
 }
 
-const VALID_HOST_PATTERN = /^[a-zA-Z0-9._-]+(:\d{1,5})?$/;
+const VALID_HOST_PATTERN = /^(?:\[[a-fA-F0-9:]+\]|[a-zA-Z0-9._-]+)(:\d{1,5})?$/;
 
 // Serve Firebase web configuration dynamically from environment variables
 app.get("/api/firebase-config", configLimiter, (req, res) => {
@@ -313,7 +306,7 @@ app.use((req, res, next) => {
     return res.status(400).send("Bad request");
   }
   const segments = decodedPath.split("/").filter(Boolean);
-  if (segments.some((seg) => seg.startsWith("."))) {
+  if (segments.some((seg) => seg === ".." || seg.startsWith("."))) {
     return res.status(404).send("Not found");
   }
   return next();
