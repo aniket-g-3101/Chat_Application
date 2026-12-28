@@ -27,13 +27,20 @@ const isProd = process.env.NODE_ENV === "production";
 // Hide framework signature
 app.disable("x-powered-by");
 
-// Optional reverse proxy trust (e.g., Render, Railway, Nginx)
+// Reverse proxy trust (explicit env var or common hosted PaaS platforms)
 if (process.env.TRUST_PROXY) {
   const numericProxy = Number(process.env.TRUST_PROXY);
   app.set(
     "trust proxy",
     Number.isNaN(numericProxy) ? process.env.TRUST_PROXY : numericProxy
   );
+} else if (
+  process.env.RENDER ||
+  process.env.RAILWAY_ENVIRONMENT ||
+  process.env.FLY_APP_NAME ||
+  process.env.HEROKU_APP_NAME
+) {
+  app.set("trust proxy", 1);
 }
 
 function readEnv(key) {
@@ -275,7 +282,11 @@ app.use(
     index: false,
     etag: true,
     setHeaders: (res, filePath) => {
-      if (filePath.endsWith(".html") || filePath.endsWith(".js")) {
+      if (
+        filePath.endsWith(".html") ||
+        filePath.endsWith(".js") ||
+        filePath.endsWith(".css")
+      ) {
         res.setHeader("Cache-Control", "no-cache");
       }
     },
@@ -283,8 +294,16 @@ app.use(
 );
 
 // Explicit page routes
-app.get("/", (req, res) => {
+app.get(["/", "/login"], (req, res) => {
   res.sendFile(path.join(__dirname, "public", "login.html"));
+});
+
+app.get("/register", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "register.html"));
+});
+
+app.get("/chat", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "chat.html"));
 });
 
 // Fallback only for extensionless navigation routes; 404 for missing assets

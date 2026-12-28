@@ -2,103 +2,172 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Register | Chattrexx</title>
-
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Create account | Chattrexx</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/js/tailwind-config.js"></script>
-
-    <style>
-      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
-      * {
-        font-family: "Inter", sans-serif;
-      }
-
-      body {
-        background: linear-gradient(to bottom right, #f8fafc, #e2e8f0);
-      }
-      body.dark {
-        background: linear-gradient(to bottom right, #0f172a, #1e293b);
-      }
-
-      .card {
-        background: white;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-      }
-      .dark .card {
-        background: #1e293b;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-      }
-
-      .input-field {
-        transition: all 0.2s ease;
-      }
-      .input-field:focus {
-        outline: none;
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-      }
-
-      .btn-primary {
-        background: linear-gradient(135deg, #3b82f6, #2563eb);
-        transition: all 0.2s ease;
-      }
-      .btn-primary:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
-      }
-    </style>
-
+    <link rel="stylesheet" href="/css/auth.css" />
   </head>
 
-  <body
-    class="flex items-center justify-center min-h-screen p-4 sm:px-6 lg:px-8"
-  >
-    <!-- Logo in top left corner -->
-    <div class="fixed top-4 left-4 sm:top-6 sm:left-6 z-10">
-      <div
-        class="flex items-center gap-2 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm px-3 py-2 sm:px-4 sm:py-2 rounded-full shadow-lg border border-gray-200 dark:border-gray-700"
+  <body>
+    <div class="auth-shell">
+      <!-- Architectural product showcase (desktop) -->
+      <aside
+        class="showcase-pane hidden lg:flex flex-col justify-between p-12 xl:p-16"
+        aria-label="Chattrexx onboarding details"
       >
-        <svg
-          class="w-5 h-5 sm:w-6 sm:h-6"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#3b82f6" />
-          <path
-            d="M2 17L12 22L22 17V12L12 17L2 12V17Z"
-            fill="#2563eb"
-            opacity="0.7"
-          />
-        </svg>
-        <span
-          class="font-semibold text-gray-900 dark:text-white text-xs sm:text-sm"
-          >Chattrexx</span
-        >
-      </div>
-    </div>
+        <div class="showcase-grid-lines"></div>
 
-    <div class="w-11/12 max-w-sm mx-auto">
-      <div class="card rounded-2xl border border-gray-200 dark:border-gray-700">
-        <div class="p-5 sm:p-7">
-          <h2
-            class="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white mb-2"
+        <div class="relative z-10 flex items-center gap-3">
+          <span
+            class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 dark:bg-blue-600 shadow-sm"
+            aria-hidden="true"
           >
-            Create your account
+            <svg
+              class="w-5 h-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path d="M12 3L3 7.5L12 12L21 7.5L12 3Z" fill="#93C5FD" />
+              <path
+                d="M3 16.5L12 21L21 16.5V11.5L12 16L3 11.5V16.5Z"
+                fill="#3B82F6"
+              />
+            </svg>
+          </span>
+          <span class="font-display text-lg font-semibold text-slate-900 dark:text-white">
+            Chattrexx
+          </span>
+        </div>
+
+        <div class="relative z-10 my-auto py-10 max-w-lg">
+          <h2
+            class="font-display text-3xl xl:text-4xl font-semibold leading-tight text-slate-900 dark:text-white mb-4"
+          >
+            Set up your handle once and join from any device.
           </h2>
-          <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-5">
-            Join Chattrexx and start chatting
+          <p class="text-base leading-relaxed text-slate-600 dark:text-slate-300 max-w-[42ch] mb-8">
+            Your display name shows next to every message you send and stays synced across sessions.
           </p>
+
+          <div class="preview-frame p-6 space-y-5">
+            <div class="anim-bubble-1 flex items-start gap-3.5">
+              <span
+                class="mt-0.5 inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold"
+              >
+                01
+              </span>
+              <div>
+                <p class="text-sm font-semibold text-slate-900 dark:text-white">
+                  Choose a room handle
+                </p>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+                  3 to 30 characters with letters, numbers, spaces, dots, hyphens, or underscores.
+                </p>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-200 dark:border-slate-700"></div>
+
+            <div class="anim-bubble-2 flex items-start gap-3.5">
+              <span
+                class="mt-0.5 inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold"
+              >
+                02
+              </span>
+              <div>
+                <p class="text-sm font-semibold text-slate-900 dark:text-white">
+                  Protect your account
+                </p>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+                  Use at least 8 characters combining letters and numbers.
+                </p>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-200 dark:border-slate-700"></div>
+
+            <div class="anim-bubble-3 flex items-start gap-3.5">
+              <span
+                class="mt-0.5 inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold"
+              >
+                03
+              </span>
+              <div>
+                <p class="text-sm font-semibold text-slate-900 dark:text-white">
+                  Start chatting immediately
+                </p>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+                  Your account signs straight into the live room once created.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="relative z-10 text-xs text-slate-500 dark:text-slate-400">
+          Powered by Firebase Authentication and Firestore. Messages auto-expire after 15 days.
+        </p>
+      </aside>
+
+      <!-- Focused registration workspace -->
+      <main
+        class="flex flex-col justify-between px-5 py-8 sm:px-10 sm:py-12 lg:px-14"
+      >
+        <!-- Mobile & tablet brand header -->
+        <header class="flex lg:hidden items-center max-w-[420px] w-full mx-auto mb-6">
+          <div class="flex items-center gap-2.5">
+            <span
+              class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 dark:bg-blue-600"
+              aria-hidden="true"
+            >
+              <svg
+                class="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M12 3L3 7.5L12 12L21 7.5L12 3Z" fill="#93C5FD" />
+                <path
+                  d="M3 16.5L12 21L21 16.5V11.5L12 16L3 11.5V16.5Z"
+                  fill="#3B82F6"
+                />
+              </svg>
+            </span>
+            <span class="font-display text-base font-semibold text-slate-900 dark:text-white">
+              Chattrexx
+            </span>
+          </div>
+        </header>
+
+        <div class="my-auto w-full max-w-[420px] mx-auto anim-rise">
+          <div class="mb-7">
+            <h1
+              class="font-display text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white mb-2"
+            >
+              Create your account
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+              Join Chattrexx and start messaging in real time.
+            </p>
+          </div>
 
           <!-- REGISTER FORM -->
           <form id="registerForm" class="space-y-4">
-            <!-- Username -->
-            <div>
+            <div class="space-y-1.5">
               <label
-                class="block text-xs sm:text-sm mb-1 text-gray-700 dark:text-gray-300"
-                >Username</label
+                for="username"
+                class="block text-sm font-medium text-slate-700 dark:text-slate-200"
               >
+                Username
+              </label>
               <input
                 type="text"
                 id="username"
@@ -106,95 +175,128 @@
                 minlength="3"
                 maxlength="30"
                 autocomplete="username"
-                class="input-field w-full px-3 sm:px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm sm:text-base"
+                class="auth-input"
                 placeholder="Choose a username"
               />
             </div>
 
-            <!-- Email -->
-            <div>
+            <div class="space-y-1.5">
               <label
-                class="block text-xs sm:text-sm mb-1 text-gray-700 dark:text-gray-300"
-                >Email</label
+                for="email"
+                class="block text-sm font-medium text-slate-700 dark:text-slate-200"
               >
+                Email address
+              </label>
               <input
                 type="email"
                 id="email"
                 required
                 maxlength="254"
                 autocomplete="email"
-                class="input-field w-full px-3 sm:px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm sm:text-base"
-                placeholder="Enter your email"
+                class="auth-input"
+                placeholder="you@example.com"
               />
             </div>
 
-            <!-- Password -->
-            <div>
+            <div class="space-y-1.5">
               <label
-                class="block text-xs sm:text-sm mb-1 text-gray-700 dark:text-gray-300"
-                >Password</label
+                for="password"
+                class="block text-sm font-medium text-slate-700 dark:text-slate-200"
               >
-              <input
-                type="password"
-                id="password"
-                required
-                minlength="8"
-                maxlength="128"
-                autocomplete="new-password"
-                class="input-field w-full px-3 sm:px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm sm:text-base"
-                placeholder="Create a strong password (min 8 chars)"
-              />
+                Password
+              </label>
+              <div class="relative">
+                <input
+                  type="password"
+                  id="password"
+                  required
+                  minlength="8"
+                  maxlength="128"
+                  autocomplete="new-password"
+                  class="auth-input pr-16"
+                  placeholder="At least 8 characters"
+                />
+                <button
+                  type="button"
+                  data-toggle-password="password"
+                  class="password-toggle-btn"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Include at least one letter and one number.
+              </p>
             </div>
 
-            <!-- Confirm Password -->
-            <div>
+            <div class="space-y-1.5">
               <label
-                class="block text-xs sm:text-sm mb-1 text-gray-700 dark:text-gray-300"
-                >Confirm Password</label
+                for="confirmPassword"
+                class="block text-sm font-medium text-slate-700 dark:text-slate-200"
               >
-              <input
-                type="password"
-                id="confirmPassword"
-                required
-                minlength="8"
-                maxlength="128"
-                autocomplete="new-password"
-                class="input-field w-full px-3 sm:px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm sm:text-base"
-                placeholder="Confirm password"
-              />
+                Confirm password
+              </label>
+              <div class="relative">
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  required
+                  minlength="8"
+                  maxlength="128"
+                  autocomplete="new-password"
+                  class="auth-input pr-16"
+                  placeholder="Repeat your password"
+                />
+                <button
+                  type="button"
+                  data-toggle-password="confirmPassword"
+                  class="password-toggle-btn"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
             </div>
 
-            <!-- Error -->
-            <p id="errorMsg" class="text-xs sm:text-sm text-red-500 hidden"></p>
+            <p
+              id="errorMsg"
+              role="alert"
+              aria-live="polite"
+              class="auth-error hidden"
+            ></p>
 
-            <!-- Submit -->
-            <button
-              id="registerSubmitBtn"
-              type="submit"
-              class="btn-primary w-full text-white py-2.5 rounded-lg font-medium text-sm sm:text-base"
-            >
-              Create Account
-            </button>
+            <div class="pt-1">
+              <button
+                id="registerSubmitBtn"
+                type="submit"
+                class="btn-submit"
+              >
+                Create account
+              </button>
+            </div>
           </form>
-        </div>
 
-        <!-- Login link -->
-        <div
-          class="px-5 sm:px-7 py-4 bg-gray-50 dark:bg-gray-800 text-center rounded-b-2xl border-t border-gray-200 dark:border-gray-700"
-        >
-          <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-7 text-center text-sm text-slate-600 dark:text-slate-400">
             Already have an account?
             <a
               href="/login.html"
-              class="text-blue-600 dark:text-blue-400 font-medium hover:underline"
+              class="auth-link font-semibold text-blue-700 dark:text-blue-400 hover:underline ml-1"
             >
               Sign in
             </a>
           </p>
         </div>
-      </div>
+
+        <footer class="max-w-[420px] w-full mx-auto pt-8 text-xs text-slate-400 dark:text-slate-500 lg:hidden">
+          Messages auto-expire after 15 days.
+        </footer>
+      </main>
     </div>
 
+    <script type="module" src="/js/password-toggle.js"></script>
     <!-- FIREBASE REGISTER -->
     <script type="module" src="/js/register.js"></script>
   </body>
